@@ -507,6 +507,7 @@ export default function CardRequestFlowPage() {
             onClick={
               cancelLabel === 'Salva bozza'
                 ? () => {
+                    setFailedValidationAttempts(0);
                     trackCardRequestEvent('CED_CARD_REQUEST_RESUME_LATER', {
                       event_type: 'tap',
                       ...stepProperties(currentStep),

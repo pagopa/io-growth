@@ -187,7 +187,6 @@ export default function CardRequestFlowPage() {
   );
 
   const handleBack = () => {
-    setFailedValidationAttempts(0);
     trackCardRequestEvent('CED_CARD_REQUEST_BACK', {
       event_type: 'tap',
       ...stepProperties(currentStep),
@@ -235,6 +234,10 @@ export default function CardRequestFlowPage() {
     chooseDraft,
     draftSaved,
   ]);
+
+  useEffect(() => {
+    setFailedValidationAttempts(0);
+  }, [currentStep]);
 
   useEffect(() => {
     if (visibleStep !== null && previousVisibleStep.current !== visibleStep) {
@@ -439,11 +442,12 @@ export default function CardRequestFlowPage() {
         }
         onBack={handleBack}
       />
+
       <VSpacer size={16} />
       <Box sx={{ px: 3 }}>
         <Box
           key={currentStep}
-          component="h3"
+          component="h2"
           ref={stepHeadingRef}
           tabIndex={-1}
           sx={{
@@ -477,6 +481,7 @@ export default function CardRequestFlowPage() {
           />
         </Box>
       </Box>
+
       <Box
         sx={{
           px: 3,
@@ -507,7 +512,6 @@ export default function CardRequestFlowPage() {
             onClick={
               cancelLabel === 'Salva bozza'
                 ? () => {
-                    setFailedValidationAttempts(0);
                     trackCardRequestEvent('CED_CARD_REQUEST_RESUME_LATER', {
                       event_type: 'tap',
                       ...stepProperties(currentStep),

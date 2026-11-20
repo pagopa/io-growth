@@ -7,7 +7,7 @@ import { AppDatePicker, AppSelect, AppTextField } from '../../../../components';
 import { useAttestationDataForm } from './constants';
 import type { StepRef } from '../../types';
 import { useToast } from '../../../../contexts';
-import { makeSelectConfirmationField } from '../../../../features/confirmation/reducer';
+import { makeSelectConfirmationField } from '../../../../features/confirmation/reducer.js';
 import { useAppSelector } from '../../../../hooks';
 import { trackCardRequestEvent } from '../../../../mixpanel/trackEvent';
 import { useStepValidation } from '../../hooks/useStepValidation';
@@ -42,10 +42,8 @@ export const SelfAttestation = forwardRef<StepRef>(
             event_category: 'KO',
             event_type: 'screen_view',
           });
-          return false;
         }
-
-        return true;
+        return fieldsValid && !companionMissing;
       },
     }));
 

@@ -61,6 +61,7 @@ export default function AccessPointDetailPage() {
         badgeLabel: formatBadgeLabel(benefit),
         organization_name: data?.operatorName,
         organization_fiscal_code: data?.operatorFiscalCode,
+        location_name: data?.title,
       })) ?? [],
     [data],
   );

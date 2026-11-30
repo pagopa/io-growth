@@ -45,7 +45,6 @@ export default function EntityDetailPage() {
 
   const trackExtraProperties = useMemo(
     () => ({
-      location_name: data?.place?.name ?? '',
       organization_name: data?.operatorName ?? '',
       organization_fiscal_code: data?.operatorFiscalCode ?? '',
     }),
@@ -145,6 +144,7 @@ export default function EntityDetailPage() {
               />
               <ContactsSection
                 contacts={contacts}
+                trackEventName="CED_ORGANIZATION_CONTACT"
                 trackExtraProperties={trackExtraProperties}
               />
             </Stack>

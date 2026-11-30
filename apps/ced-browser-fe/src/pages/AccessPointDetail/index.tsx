@@ -170,6 +170,7 @@ export default function AccessPointDetailPage() {
                 ...resolvedData.contacts,
                 address: formatAddress(resolvedData.address),
               }}
+              trackEventName="CED_LOCATION_CONTACT"
               trackExtraProperties={trackExtraProperties}
             />
             <ItemsSection

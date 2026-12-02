@@ -14,11 +14,13 @@ import { trackBrowserEvent } from '../../mixpanel/trackEvent';
 
 type ContactsSectionProps = {
   contacts: EntityContacts;
+  trackEventName: 'CED_LOCATION_CONTACT' | 'CED_ORGANIZATION_CONTACT';
   trackExtraProperties: Record<string, string | undefined>;
 };
 
 export function ContactsSection({
   contacts,
+  trackEventName,
   trackExtraProperties,
 }: ContactsSectionProps) {
   const hasAny =
@@ -34,7 +36,7 @@ export function ContactsSection({
   const trackContactEvent = (
     cta_type: 'telephone' | 'website' | 'directions',
   ) =>
-    trackBrowserEvent('CED_LOCATION_CONTACT', {
+    trackBrowserEvent(trackEventName, {
       ...trackExtraProperties,
       cta_type,
     });

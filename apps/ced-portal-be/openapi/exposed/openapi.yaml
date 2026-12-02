@@ -2301,6 +2301,29 @@ paths:
               example:
                 statusCode: 404
                 message: Session not found
+  /logout:
+    post:
+      tags:
+        - Auth
+      summary: Log out the current session
+      description: >-
+        Revokes the opaque session token sent in the Authorization header by
+        removing it from the session store.
+      operationId: logout
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Session revoked
+        "401":
+          description: Missing, invalid or expired session token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                statusCode: 401
+                message: Invalid or expired session
   /department/onboardings:
     get:
       tags:

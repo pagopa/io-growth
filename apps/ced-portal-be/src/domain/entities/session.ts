@@ -5,6 +5,7 @@ export const ONE_TIME_SESSION_ID_TTL_SECONDS = 60;
 
 export interface Session {
   readonly firstName: string;
+  readonly fiscalNumber: string;
   readonly lastName: string;
   readonly operatorExternalId: string;
   readonly operatorId?: string;

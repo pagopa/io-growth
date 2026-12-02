@@ -3707,6 +3707,9 @@ components:
         - session_token
         - user_type
       properties:
+        fiscal_number:
+          type: string
+          description: User fiscal number from the verified JWT's fiscal_number claim. Absent for sessions created before this field was stored.
         first_name:
           type: string
         last_name:

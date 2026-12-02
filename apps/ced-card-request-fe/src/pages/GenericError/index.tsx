@@ -11,6 +11,9 @@ import { useTrackErrorEvent } from '../../mixpanel/useTrackErrorEvent';
 import { GENERIC_ERROR_CONFIG } from './constants';
 import { APP_ROUTES } from '../../app/routeConfig';
 import { closeError } from './closeError';
+import { getRequestErrorScreenEvent } from '../../mixpanel/requestErrorEvent';
+import { useTrackLandedInPage } from '../../mixpanel/useTrackLandedInPage';
+import { trackCardRequestEvent } from '../../mixpanel/trackEvent';
 
 export interface GenericErrorConfig {
   errorCode?: string | number | Array<string | number>;
@@ -33,6 +36,9 @@ interface Props extends Partial<GenericErrorConfig> {
   onClose?: () => void;
   onRetry?: () => void;
   onBack?: () => void;
+  fallbackRequestErrorEventName?:
+    | 'CED_REQUEST_ADDRESS_SAVING_ERROR'
+    | 'CED_REQUEST_PHOTO_SAVING_ERROR';
   technical?: boolean;
   network?: boolean;
 }
@@ -49,6 +55,7 @@ export default function GenericError({
   multiTitle,
   closeLabel,
   moreInfoLabel,
+  fallbackRequestErrorEventName,
   technical = false,
   network = false,
 }: Props) {
@@ -80,6 +87,30 @@ export default function GenericError({
   useTrackErrorEvent('CED_CARD_REQUEST_ERROR', true, {
     error_codes: resolvedErrorCodes.map(String).join(','),
   });
+
+  useTrackLandedInPage('CED_REQUEST_ERROR', {
+    event_category: 'KO',
+  });
+
+  const requestErrorScreenEvent = useMemo(
+    () =>
+      getRequestErrorScreenEvent(resolvedErrorCodes) ??
+      (fallbackRequestErrorEventName
+        ? { eventName: fallbackRequestErrorEventName }
+        : undefined),
+    [resolvedErrorCodes, fallbackRequestErrorEventName],
+  );
+
+  useTrackLandedInPage(
+    requestErrorScreenEvent?.eventName ?? '',
+    {
+      event_category: 'KO',
+      ...(requestErrorScreenEvent?.reason
+        ? { reason: requestErrorScreenEvent.reason }
+        : {}),
+    },
+    requestErrorScreenEvent !== undefined,
+  );
 
   const configuredErrors = useMemo(
     () =>
@@ -160,6 +191,12 @@ export default function GenericError({
     : String(content.errorCode);
 
   const handleClose = useCallback(() => {
+    if ((closeLabel ?? content.closeLabel) === 'Cambia foto') {
+      trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR_CHANGE', {
+        event_type: 'tap',
+      });
+    }
+    trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' });
     closeError({
       onClose,
       retry: Boolean(errorState?.retry),
@@ -170,7 +207,7 @@ export default function GenericError({
       goBack: () => navigate(-1),
       closeWebview: () => window.location.replace('iossoapi://cancel'),
     });
-  }, [navigate, onClose, errorState?.retry]);
+  }, [navigate, onClose, errorState?.retry, closeLabel, content.closeLabel]);
 
   const handleRetry =
     onRetry ??
@@ -183,6 +220,50 @@ export default function GenericError({
     technical ||
     configuredErrors.length !== resolvedErrorCodes.length ||
     resolvedErrorCodes.length === 0;
+  useTrackLandedInPage(
+    'CED_REQUEST_TECHNICAL_ERROR',
+    { event_category: 'KO' },
+    isTechnical && fallbackRequestErrorEventName === undefined,
+  );
+
+  const handleRetryTracked = handleRetry
+    ? () => {
+        trackCardRequestEvent('CED_REQUEST_ERROR_TRY_AGAIN', {
+          event_type: 'tap',
+        });
+        handleRetry();
+      }
+    : undefined;
+
+  const handleMoreInfo = () => {
+    if (!moreInfoLink) return;
+
+    const errorCodes = resolvedErrorCodes.map(Number);
+    if (
+      errorCodes.length > 0 &&
+      errorCodes.every((code) => code >= 904 && code <= 911)
+    ) {
+      trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR_INFO', {
+        event_type: 'tap',
+      });
+    } else if (
+      errorCodes.length > 0 &&
+      errorCodes.every((code) => code >= 212 && code <= 214)
+    ) {
+      trackCardRequestEvent('CED_REQUEST_RESIDENTIAL_ADDRESS_ERROR_INFO', {
+        event_type: 'tap',
+      });
+    } else if (
+      errorCodes.length > 0 &&
+      errorCodes.every((code) => code >= 200 && code <= 209)
+    ) {
+      trackCardRequestEvent('CED_REQUEST_ADDRESS_ERROR_INFO', {
+        event_type: 'tap',
+      });
+    }
+    window.location.replace(moreInfoLink);
+  };
+
   const closeButtonProps = useMemo(
     () =>
       !isTechnical && resolvedErrorCode
@@ -269,7 +350,7 @@ export default function GenericError({
           {isTechnical && handleRetry && (
             <Button
               variant="contained"
-              onClick={handleRetry}
+              onClick={handleRetryTracked}
               sx={{
                 fontSize: 16,
               }}
@@ -287,7 +368,7 @@ export default function GenericError({
           </Button>
 
           {resolvedErrorCodes.includes(500) && !isTechnical && handleRetry && (
-            <Button variant="text" onClick={handleRetry}>
+            <Button variant="text" onClick={handleRetryTracked}>
               Riprova
             </Button>
           )}
@@ -303,7 +384,7 @@ export default function GenericError({
             content.showMoreInfo !== false && (
               <Button
                 variant="text"
-                onClick={() => window.location.replace(moreInfoLink)}
+                onClick={handleMoreInfo}
                 sx={{ color: theme.palette.common.primaryButton, fontSize: 16 }}
               >
                 {moreInfoLabel ?? content.moreInfoLabel ?? 'Cosa puoi fare'}

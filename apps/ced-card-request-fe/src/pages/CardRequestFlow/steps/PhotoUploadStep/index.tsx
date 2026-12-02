@@ -22,6 +22,7 @@ import {
   setFile,
   setPreview,
 } from '../../../../features/photo-upload/reducer';
+import { trackCardRequestEvent } from '../../../../mixpanel/trackEvent';
 
 type UploadState = 'idle' | 'loading' | 'preview';
 
@@ -107,8 +108,15 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
         const photoB64 = await fileToBase64(finalProcessedFile);
         dispatch(setFile(photoB64));
         setUploadState('preview');
+        trackCardRequestEvent('CED_REQUEST_PHOTO_PREVIEW', {
+          event_type: 'screen_view',
+        });
       } catch (err) {
         console.error("Errore durante l'elaborazione dell'immagine:", err);
+        trackCardRequestEvent('CED_REQUEST_PHOTO_TECHNICAL_ERROR', {
+          event_category: 'KO',
+          event_type: 'screen_view',
+        });
         const errorMessage =
           err instanceof Error
             ? err.message
@@ -127,6 +135,9 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
       dispatch(resetPhoto());
       onPhotoPreviewChange?.('');
       setUploadState('idle');
+      trackCardRequestEvent('CED_REQUEST_PHOTO_CHANGE', {
+        event_type: 'tap',
+      });
     };
 
     if (uploadState === 'loading') {
@@ -194,7 +205,15 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
         <VSpacer />
         <MarkdownRenderer content={markdownContent} />
         <VSpacer size={4} />
-        <MIButton variant="text" onClick={() => setGuidelinesOpen(true)}>
+        <MIButton
+          variant="text"
+          onClick={() => {
+            trackCardRequestEvent('CED_REQUEST_PHOTO_INFO', {
+              event_type: 'tap',
+            });
+            setGuidelinesOpen(true);
+          }}
+        >
           Leggi le indicazioni complete
         </MIButton>
 
@@ -223,6 +242,11 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
           <Button
             variant="contained"
             component="label"
+            onClick={() =>
+              trackCardRequestEvent('CED_REQUEST_PHOTO_ADD', {
+                event_type: 'tap',
+              })
+            }
             sx={{
               bgcolor: theme.palette.common.primaryButton,
               textTransform: 'none',

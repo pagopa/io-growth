@@ -1,3 +1,4 @@
+import type { TextFieldProps } from '@mui/material';
 import { setField } from '../../../features/request-form/reducer';
 import { useAppDispatch, useAppSelector } from '../../../hooks';
 import { NuovaDomandaInBozzaRequest } from '../../../generated/model';
@@ -9,6 +10,7 @@ type AddressDataFormType = {
   type: 'text' | 'select';
   field: keyof NuovaDomandaInBozzaRequest;
   options?: Array<{ value: string; label: string }>;
+  inputProps?: TextFieldProps['inputProps'];
   rules?: ValidationRules;
 };
 
@@ -37,15 +39,16 @@ const ADDRESS_DATA_FORM_CONFIG: AddressDataFormType[] = [
     type: 'text',
     rules: {
       required: true,
-      maxLength: 2,
-      pattern: /^[A-Za-z]{2}$/,
-      patternMessage: 'Inserisci la sigla di 2 lettere (es. RM)',
+      maxLength: 3,
+      pattern: /^[A-Za-z]{2,3}$/,
+      patternMessage: 'Inserisci la sigla di 2 o 3 lettere (es. RM)',
     },
   },
   {
     label: 'CAP',
     field: 'capRec',
     type: 'text',
+    inputProps: { inputMode: 'numeric' },
     rules: { required: true, maxLength: 5 },
   },
   {

@@ -20,6 +20,7 @@ import {
   LocationsPage,
   LocationDetailPage,
   CreateLocationPage,
+  UserDataPage,
 } from './routeConfig';
 
 export function AppRoutes() {
@@ -63,6 +64,7 @@ export function AppRoutes() {
             path={APP_ROUTES.ENTITY_DETAIL}
             element={<EntityDetailPage />}
           />
+          <Route path={APP_ROUTES.USER_DATA} element={<UserDataPage />} />
           <Route element={<ProtectedRoute />}>
             <Route
               path="/app"

@@ -1,5 +1,6 @@
-import { italia } from '@pagopa/mui-italia';
+import { italia, MISpinner } from '@pagopa/mui-italia';
 import { Box } from '@mui/material';
+import { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { APP_ROUTES } from '../../app/routeConfig';
 import {
@@ -9,6 +10,22 @@ import {
   TopUtilityBar,
 } from '../../components';
 
+// Suspends only the page content while a lazy page loads, so the header (and
+// its open menus) is never hidden by the Suspense boundary in routes.tsx.
+const pageFallback = (
+  <Box
+    sx={{
+      minHeight: '100%',
+      bgcolor: 'common.neutralGray',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <MISpinner size={48} aria-label="Caricamento in corso" />
+  </Box>
+);
+
 export function AppLayout() {
   const { pathname } = useLocation();
   const showSideNavigation =
@@ -16,7 +33,24 @@ export function AppLayout() {
     pathname === APP_ROUTES.OVERVIEW ||
     pathname === APP_ROUTES.OPPORTUNITIES ||
     pathname === APP_ROUTES.ENTITIES ||
-    pathname === APP_ROUTES.LOCATIONS;
+    pathname === APP_ROUTES.LOCATIONS ||
+    pathname === APP_ROUTES.USER_DATA;
+
+  const pageContent = (
+    <Box sx={{ flex: 1, minWidth: 0, minHeight: 0, overflowY: 'auto' }}>
+      <Suspense fallback={pageFallback}>
+        <Outlet />
+      </Suspense>
+      <Box
+        sx={{
+          bgcolor: 'background.paper',
+          borderTop: (theme) => `1px solid ${theme.palette.divider}`,
+        }}
+      >
+        <Footer />
+      </Box>
+    </Box>
+  );
 
   return (
     <Box
@@ -45,30 +79,10 @@ export function AppLayout() {
             <Box sx={{ flexShrink: 0, minHeight: 0 }}>
               <SideNavigation />
             </Box>
-            <Box sx={{ flex: 1, minWidth: 0, minHeight: 0, overflowY: 'auto' }}>
-              <Outlet />
-              <Box
-                sx={{
-                  bgcolor: 'background.paper',
-                  borderTop: (theme) => `1px solid ${theme.palette.divider}`,
-                }}
-              >
-                <Footer />
-              </Box>
-            </Box>
+            {pageContent}
           </>
         ) : (
-          <Box sx={{ flex: 1, minWidth: 0, minHeight: 0, overflowY: 'auto' }}>
-            <Outlet />
-            <Box
-              sx={{
-                bgcolor: 'background.paper',
-                borderTop: (theme) => `1px solid ${theme.palette.divider}`,
-              }}
-            >
-              <Footer />
-            </Box>
-          </Box>
+          pageContent
         )}
       </Box>
     </Box>

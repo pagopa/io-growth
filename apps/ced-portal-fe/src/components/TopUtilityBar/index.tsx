@@ -1,12 +1,15 @@
 import { HeaderAccount } from '@pagopa/mui-italia';
 import { Settings, LogoutRounded } from '@mui/icons-material';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { accountRootLink } from './constants';
+import { APP_ROUTES } from '../../app/routeConfig';
 import { useAppSelector } from '../../hooks';
 import { selectUser, selectUserType } from '../../core/auth/authSelectors';
 import { AssistanceModal } from '../AssistanceModal';
 
 export const TopUtilityBar = () => {
+  const navigate = useNavigate();
   const user = useAppSelector(selectUser);
   const role = useAppSelector(selectUserType);
   const isAdmin = role === 'admin' || role === 'test_admin';
@@ -28,10 +31,8 @@ export const TopUtilityBar = () => {
         userActions={[
           {
             id: 'profile',
-            label: 'Profilo',
-            onClick: () => {
-              console.log('Clicked/Tapped on Profile');
-            },
+            label: 'I tuoi dati',
+            onClick: () => navigate(APP_ROUTES.USER_DATA),
             icon: <Settings fontSize="small" color="inherit" />,
           },
           {

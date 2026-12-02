@@ -149,7 +149,7 @@ locals {
 
       PORT = "8080"
 
-      ACCENT_NORMALIZATION_ENABLED = "false"
+      ACCENT_NORMALIZATION_ENABLED = "true"
 
       REDIS_ENDPOINT  = module.redis_dx.endpoint
       REDIS_TLS       = "true"

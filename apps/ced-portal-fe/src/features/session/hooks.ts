@@ -4,6 +4,8 @@ import { useToast } from '../../contexts';
 import { useAppDispatch } from '../../hooks/store';
 import { useLazyGetSessionQuery } from './api';
 
+const SELFCARE_LOGOUT_URL = 'https://selfcare.pagopa.it/auth/logout';
+
 export function useAuthorize() {
   const dispatch = useAppDispatch();
   const { showToast } = useToast();
@@ -32,4 +34,13 @@ export function useAuthorize() {
     authorize,
     ...result,
   };
+}
+
+export function useLogout() {
+  return useCallback(() => {
+    // TODO: call the BE logout API (in development) here. Redirect even if it
+    // fails.
+
+    window.location.replace(SELFCARE_LOGOUT_URL);
+  }, []);
 }

@@ -6,7 +6,9 @@ import { accountRootLink } from './constants';
 import { APP_ROUTES } from '../../app/routeConfig';
 import { useAppSelector } from '../../hooks';
 import { selectUser, selectUserType } from '../../core/auth/authSelectors';
+import { useLogout } from '../../features/session/hooks';
 import { AssistanceModal } from '../AssistanceModal';
+import { LogoutModal } from '../LogoutModal';
 
 export const TopUtilityBar = () => {
   const navigate = useNavigate();
@@ -14,6 +16,8 @@ export const TopUtilityBar = () => {
   const role = useAppSelector(selectUserType);
   const isAdmin = role === 'admin' || role === 'test_admin';
   const [isAssistanceOpen, setIsAssistanceOpen] = useState(false);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+  const logout = useLogout();
 
   return (
     <>
@@ -38,9 +42,7 @@ export const TopUtilityBar = () => {
           {
             id: 'logout',
             label: 'Esci',
-            onClick: () => {
-              console.log('User logged out');
-            },
+            onClick: () => setIsLogoutOpen(true),
             icon: <LogoutRounded fontSize="small" color="inherit" />,
           },
         ]}
@@ -49,6 +51,11 @@ export const TopUtilityBar = () => {
         open={isAssistanceOpen}
         isAdmin={isAdmin}
         onClose={() => setIsAssistanceOpen(false)}
+      />
+      <LogoutModal
+        open={isLogoutOpen}
+        onClose={() => setIsLogoutOpen(false)}
+        onConfirm={logout}
       />
     </>
   );

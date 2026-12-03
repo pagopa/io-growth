@@ -25,6 +25,7 @@ export const APP_ROUTES = {
   ACS: '/acs',
   AUTHORIZE: '/authorize',
   UNAUTHORIZED: '/unauthorized',
+  USER_DATA: '/i-tuoi-dati',
   NOT_FOUND: '*',
 } as const;
 
@@ -51,3 +52,4 @@ export const EntityDetailPage = lazy(() => import('../pages/EntityDetail'));
 export const LocationsPage = lazy(() => import('../pages/Locations'));
 export const LocationDetailPage = lazy(() => import('../pages/LocationDetail'));
 export const CreateLocationPage = lazy(() => import('../pages/CreateLocation'));
+export const UserDataPage = lazy(() => import('../pages/UserData'));

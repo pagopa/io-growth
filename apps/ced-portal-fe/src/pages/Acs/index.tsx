@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '../../app/routeConfig';
 import { API_BASE_URL } from '../../features/session/authDev/constant';
 import { devAuthStorage } from '../../features/session/authDev/wrapper';
+import { PageLoader } from '../../components/PageLoader';
 
 const isValidToken = (value: unknown): value is string =>
   typeof value === 'string' &&
@@ -67,7 +68,7 @@ const Acs = () => {
     };
   }, [hash, navigate]);
 
-  return <div style={{ padding: 24 }}>Loading...</div>;
+  return <PageLoader />;
 };
 
 export default Acs;

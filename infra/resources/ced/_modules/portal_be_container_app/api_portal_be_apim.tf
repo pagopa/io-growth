@@ -46,7 +46,7 @@ resource "azurerm_api_management_api" "ced_portal_be_v1" {
 
   import {
     content_format = "openapi-link"
-    content_value  = "https://raw.githubusercontent.com/pagopa/io-growth/3797c3d23005d72cd6206b7306c05cff7a540237/apps/ced-portal-be/openapi/exposed/openapi.yaml"
+    content_value  = "https://raw.githubusercontent.com/pagopa/io-growth/ed5a19aa4e01cca694cbc3e08c2d3a8c63d2d34e/apps/ced-portal-be/openapi/exposed/openapi.yaml"
   }
 }
 

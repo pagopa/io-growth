@@ -14,6 +14,9 @@ export interface SessionRepository {
     session: Session,
     ttlSeconds: number,
   ) => Promise<Result<void, BaseError>>;
+  readonly deleteSession: (
+    sessionToken: string,
+  ) => Promise<Result<void, BaseError>>;
 
   readonly existsRevocationByOperatorExternalId: (
     operatorExternalId: string,

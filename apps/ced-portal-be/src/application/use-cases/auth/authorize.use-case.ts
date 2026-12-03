@@ -12,6 +12,7 @@ export interface AuthorizeInput {
 
 export interface AuthorizeOutput {
   readonly first_name: string;
+  readonly fiscal_number?: string;
   readonly last_name: string;
   readonly operator_name: string;
   readonly session_token: string;
@@ -28,6 +29,7 @@ export const makeAuthorizeUseCase =
     ).andThen((token) =>
       new ResultAsync(sessionRepository.getSession(token)).map((session) => ({
         first_name: session.firstName,
+        fiscal_number: session.fiscalNumber,
         last_name: session.lastName,
         operator_name: session.operatorName,
         session_token: token,

@@ -11,6 +11,7 @@ import { USER_TYPES } from "../../../../domain/entities/user-type.js";
  */
 export const SessionSchema = z.object({
   firstName: z.string(),
+  fiscalNumber: z.string(),
   lastName: z.string(),
   operatorExternalId: z.string(),
   operatorId: z.string().optional(),

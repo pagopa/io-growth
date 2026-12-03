@@ -1,8 +1,9 @@
 import { useCallback } from 'react';
+import { hasStatus } from '../../core/api/baseApi';
 import { setCredentials } from '../../core/auth/authSlice';
 import { useToast } from '../../contexts';
 import { useAppDispatch } from '../../hooks/store';
-import { useLazyGetSessionQuery } from './api';
+import { useLazyGetSessionQuery, useLogoutMutation } from './api';
 
 const SELFCARE_LOGOUT_URL = 'https://selfcare.pagopa.it/auth/logout';
 
@@ -36,11 +37,19 @@ export function useAuthorize() {
   };
 }
 
-export function useLogout() {
-  return useCallback(() => {
-    // TODO: call the BE logout API (in development) here. Redirect even if it
-    // fails.
+export function useLogout(onError: () => void) {
+  const [logout] = useLogoutMutation();
+  const { showToast } = useToast();
+
+  return async () => {
+    const result = await logout();
+
+    if ('error' in result && !hasStatus(result.error, 401)) {
+      onError();
+      showToast("Errore durante l'uscita dal portale", 'error');
+      return;
+    }
 
     window.location.replace(SELFCARE_LOGOUT_URL);
-  }, []);
+  };
 }

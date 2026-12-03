@@ -10,7 +10,7 @@ export default function UserDataPage() {
   const rows = [
     { label: 'Nome', value: user?.first_name },
     { label: 'Cognome', value: user?.last_name },
-    // TODO: add "Codice fiscale" once the BE exposes it in AuthorizeResponse
+    { label: 'Codice fiscale', value: user?.fiscal_number },
   ];
 
   return (

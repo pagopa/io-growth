@@ -1,4 +1,4 @@
-import { italia, MISpinner } from '@pagopa/mui-italia';
+import { italia } from '@pagopa/mui-italia';
 import { Box } from '@mui/material';
 import { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
@@ -9,22 +9,11 @@ import {
   SideNavigation,
   TopUtilityBar,
 } from '../../components';
+import { PageLoader } from '../../components/PageLoader';
 
 // Suspends only the page content while a lazy page loads, so the header (and
 // its open menus) is never hidden by the Suspense boundary in routes.tsx.
-const pageFallback = (
-  <Box
-    sx={{
-      minHeight: '100%',
-      bgcolor: 'common.neutralGray',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-    }}
-  >
-    <MISpinner size={48} aria-label="Caricamento in corso" />
-  </Box>
-);
+const pageFallback = <PageLoader sx={{ minHeight: '100%' }} />;
 
 export function AppLayout() {
   const { pathname } = useLocation();

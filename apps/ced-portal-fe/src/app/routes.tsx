@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AppLayout } from '../layouts/AppLayout';
 import { ProtectedRoute } from '../core/auth/ProtectedRoute';
+import { PageLoader } from '../components/PageLoader';
 import {
   APP_ROUTES,
   CreateBenefitPage,
@@ -25,7 +26,7 @@ import {
 
 export function AppRoutes() {
   return (
-    <Suspense fallback={<div style={{ padding: 24 }}>Loading...</div>}>
+    <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route element={<AppLayout />}>
           <Route path={APP_ROUTES.OVERVIEW} element={<OverviewPage />} />

@@ -17,7 +17,7 @@ export const TopUtilityBar = () => {
   const isAdmin = role === 'admin' || role === 'test_admin';
   const [isAssistanceOpen, setIsAssistanceOpen] = useState(false);
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
-  const logout = useLogout();
+  const logout = useLogout(() => setIsLogoutOpen(false));
 
   return (
     <>

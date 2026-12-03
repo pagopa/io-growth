@@ -1,5 +1,6 @@
 export { mountAcsHandler } from "./auth/acs.handler.js";
 export { mountAuthorizeHandler } from "./auth/authorize.handler.js";
+export { mountLogoutHandler } from "./auth/logout.handler.js";
 export { mountAdminCompleteOnboardingHandler } from "./department/admin-complete-onboarding.handler.js";
 export { mountAdminGetContractSignedHandler } from "./department/admin-get-contract-signed.handler.js";
 export { mountAdminGetOnboardingHandler } from "./department/admin-get-onboarding.handler.js";

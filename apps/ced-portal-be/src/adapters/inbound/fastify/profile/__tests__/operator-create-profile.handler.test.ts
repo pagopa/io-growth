@@ -103,6 +103,7 @@ const buildApp = (session: Session) => {
 
 const baseSession: Session = {
   firstName: "Luca",
+  fiscalNumber: "RSSMRA80A01H501T",
   lastName: "Bianchi",
   operatorExternalId: "",
   operatorId: OPERATOR_ID,

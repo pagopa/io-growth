@@ -1,14 +1,23 @@
+import {
+  createAuthenticationPreHandler,
+  getSessionFromRequest,
+} from "@pagopa/io-core-adapter-fastify";
+import Fastify from "fastify";
+import { ok } from "neverthrow";
 import { describe, expect, it } from "vitest";
 
 import type { Session } from "../domain/entities/session.js";
 
+import { SessionSchema } from "../adapters/inbound/fastify/auth/session.js";
 import {
   createSessionContext,
+  createSessionContextPreHandler,
   getRequestSession,
 } from "../async-local-storage-session-context.js";
 
 const testSession: Session = {
   firstName: "Mario",
+  fiscalNumber: "GDNNWA12H81Y874F",
   lastName: "Rossi",
   operatorExternalId: "org-ext-1",
   operatorName: "Ente Demo",
@@ -16,6 +25,36 @@ const testSession: Session = {
   role: "security",
   userType: "test_operator",
 };
+
+describe("createSessionContextPreHandler", () => {
+  it("preserves the fiscal number from the authenticated session in the request context", async ({
+    onTestFinished,
+  }) => {
+    const app = Fastify();
+    onTestFinished(() => app.close());
+    app.addHook(
+      "preHandler",
+      createAuthenticationPreHandler(async () => ok(testSession)),
+    );
+    app.addHook(
+      "preHandler",
+      createSessionContextPreHandler((request) =>
+        getSessionFromRequest(request, SessionSchema),
+      ),
+    );
+    app.get("/", async () => ({
+      fiscalNumber: getRequestSession()?.fiscalNumber,
+    }));
+
+    const response = await app.inject({
+      headers: { authorization: "Bearer token" },
+      url: "/",
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ fiscalNumber: testSession.fiscalNumber });
+  });
+});
 
 describe("createSessionContext", () => {
   it("returns undefined outside of any session context", () => {

@@ -19,6 +19,7 @@ import { mountOperatorGetProfileHandler } from "../operator-get-profile.handler.
 
 const session: Session = {
   firstName: "Luca",
+  fiscalNumber: "RSSMRA80A01H501T",
   lastName: "Bianchi",
   operatorExternalId: "",
   operatorId: MOCK_OPERATOR_ID,

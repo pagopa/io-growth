@@ -18,6 +18,7 @@ import { mountOperatorListPlacesHandler } from "../operator-list-places.handler.
 const OPERATOR_ID = "01JVMK3N8XQZP5T6G2WYHAB4CD";
 const operatorSession: Session = {
   firstName: "Luca",
+  fiscalNumber: "RSSMRA80A01H501T",
   lastName: "Bianchi",
   operatorExternalId: "",
   operatorId: OPERATOR_ID,

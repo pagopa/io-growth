@@ -1,5 +1,15 @@
 # ced-portal-be
 
+## 0.14.0
+
+### Minor Changes
+
+- 77d18fd: Return the verified JWT's `fiscal_number` claim as `fiscal_number` in `GET /api/authorize`.
+
+  Require the fiscal number in authenticated request sessions. Sessions created before this field was stored must sign in again.
+
+- 3173490: Add `POST /api/logout` endpoint that revokes the opaque session token in Redis
+
 ## 0.13.1
 
 ### Patch Changes

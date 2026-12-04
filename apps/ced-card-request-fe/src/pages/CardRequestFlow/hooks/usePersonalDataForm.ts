@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { setField } from '../../../features/request-form/reducer';
+import { setField, setForm } from '../../../features/request-form/reducer';
 import { useAppDispatch, useAppSelector } from '../../../hooks';
 import { NuovaDomandaInBozzaRequest } from '../../../generated/model';
 import { makeSelectRequestFormField } from '../../../features/request-form/selectors';
@@ -19,6 +19,8 @@ type PersonalDataFormType = {
   options?: Array<{ value: string; label: string }>;
   rules?: ValidationRules;
 };
+
+export const NON_EU_CITIZENSHIP = 3;
 
 const cittadinanzaOptions = [
   { label: 'Italiana', value: '0' },
@@ -53,12 +55,6 @@ const PERSONAL_DATA_FORM_CONFIG: PersonalDataFormType[] = [
     rules: { required: true },
   },
 ];
-
-/**
- * If cittadinanzaOptions change to 1 or 2, clean dataScadenzaPermessoSoggiorno
- */
-const clearPermit = () =>
-  setField({ field: 'dataScadenzaPermessoSoggiorno', value: null });
 
 export const usePersonalDataForm = () => {
   const dispatch = useAppDispatch();
@@ -96,12 +92,14 @@ export const usePersonalDataForm = () => {
           return;
         }
         const nextCitizenship = Number(value);
-        dispatch(setField({ field, value: nextCitizenship }));
-        if (nextCitizenship !== NON_EU_CITIZENSHIP) {
-          setParts(emptyPermitParts());
-          setPermitErrors({});
-          dispatch(clearPermit());
-        }
+        dispatch(
+          setForm({
+            idCittadinanza: nextCitizenship,
+            dataScadenzaPermessoSoggiorno: null,
+          }),
+        );
+        setParts(emptyPermitParts());
+        setPermitErrors({});
       },
     })),
     permit: {

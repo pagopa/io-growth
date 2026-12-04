@@ -1,21 +1,44 @@
 import { Box } from '@mui/material';
+import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
 import { Body, Title, VSpacer } from '@pagopa/io-core-ui';
-import { forwardRef, Fragment, useImperativeHandle } from 'react';
+import { format, parseISO } from 'date-fns';
+import { forwardRef, Fragment, useImperativeHandle, useState } from 'react';
 import { AppSelect, AppTextField } from '../../../components';
+import { toApiDateTime } from '../../../features/request-form/date';
+import { setField } from '../../../features/request-form/reducer';
 import { selectStatusUser } from '../../../features/status/selectors';
-import { useAppSelector } from '../../../hooks';
+import { useAppDispatch, useAppSelector } from '../../../hooks';
 import { StepCard } from '../StepCard';
 import type { StepRef } from '../types';
-import { usePersonalDataForm } from '../hooks/usePersonalDataForm';
+import {
+  NON_EU_CITIZENSHIP,
+  usePersonalDataForm,
+} from '../hooks/usePersonalDataForm';
 import { useStepValidation } from '../hooks/useStepValidation';
 
 export const ApplicantDataStep = forwardRef<StepRef>(
   function ApplicantDataStep(_, ref) {
     const personalData = usePersonalDataForm();
     const user = useAppSelector(selectStatusUser);
+    const dispatch = useAppDispatch();
+    const { idCittadinanza, dataScadenzaPermessoSoggiorno } = useAppSelector(
+      (state) => state.request,
+    );
+    const requiresPermit = idCittadinanza === NON_EU_CITIZENSHIP;
+    const [permitPickerOpen, setPermitPickerOpen] = useState(false);
 
-    const { errors, validate, resetFieldError } =
-      useStepValidation(personalData);
+    const { errors, validate, resetFieldError } = useStepValidation(
+      requiresPermit
+        ? [
+            ...personalData,
+            {
+              field: 'dataScadenzaPermessoSoggiorno',
+              value: dataScadenzaPermessoSoggiorno ?? '',
+              rules: { required: true },
+            },
+          ]
+        : personalData,
+    );
 
     useImperativeHandle(ref, () => ({ validate }));
 
@@ -104,6 +127,10 @@ export const ApplicantDataStep = forwardRef<StepRef>(
                     onChange={(e) => {
                       onChange(e);
                       resetFieldError(field);
+                      resetFieldError('dataScadenzaPermessoSoggiorno');
+                      setPermitPickerOpen(
+                        Number(e.target.value) === NON_EU_CITIZENSHIP,
+                      );
                     }}
                     error={!!error}
                     helperText={error}
@@ -112,6 +139,45 @@ export const ApplicantDataStep = forwardRef<StepRef>(
                   />
                 );
               })}
+            {requiresPermit && (
+              <MobileDatePicker
+                label="Scadenza del permesso di soggiorno"
+                format="dd/MM/yyyy"
+                localeText={{
+                  toolbarTitle: 'Scadenza del permesso di soggiorno',
+                  cancelButtonLabel: 'Annulla',
+                  okButtonLabel: 'Conferma',
+                }}
+                open={permitPickerOpen}
+                onOpen={() => setPermitPickerOpen(true)}
+                onClose={() => setPermitPickerOpen(false)}
+                value={
+                  dataScadenzaPermessoSoggiorno
+                    ? parseISO(dataScadenzaPermessoSoggiorno.split('T')[0])
+                    : null
+                }
+                onAccept={(date) => {
+                  if (date) {
+                    dispatch(
+                      setField({
+                        field: 'dataScadenzaPermessoSoggiorno',
+                        value: toApiDateTime(format(date, 'dd/MM/yyyy')),
+                      }),
+                    );
+                    resetFieldError('dataScadenzaPermessoSoggiorno');
+                  }
+                }}
+                slotProps={{
+                  textField: {
+                    required: true,
+                    fullWidth: true,
+                    sx: { mt: 2 },
+                    error: !!errors.dataScadenzaPermessoSoggiorno,
+                    helperText: errors.dataScadenzaPermessoSoggiorno,
+                  },
+                }}
+              />
+            )}
           </Box>
         </StepCard>
       </Fragment>

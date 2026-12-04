@@ -20,6 +20,14 @@ module "storage_adf" {
   tags = var.tags
 }
 
+# The connection stays "Pending" until approved on the storage account.
+resource "azurerm_data_factory_managed_private_endpoint" "storage_blob" {
+  name               = "storage-adf-blob"
+  data_factory_id    = azurerm_data_factory.this.id
+  target_resource_id = module.storage_adf.id
+  subresource_name   = "blob"
+}
+
 resource "azurerm_storage_container" "dfout" {
   depends_on = [module.storage_adf]
 

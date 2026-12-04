@@ -15,3 +15,9 @@ module "adf_storage_role_assignment" {
     }
   ]
 }
+
+resource "azurerm_role_assignment" "admins_contributor" {
+  scope                = azurerm_data_factory.this.id
+  role_definition_name = "Data Factory Contributor"
+  principal_id         = var.admins_group_object_id
+}

@@ -17,19 +17,12 @@ terraform {
       source  = "pagopa-dx/azure"
       version = "~> 0.9"
     }
-
-    azuread = {
-      source  = "hashicorp/azuread"
-      version = "~> 3.0"
-    }
   }
 }
 
 provider "azurerm" {
   features {}
 }
-
-provider "azuread" {}
 
 provider "dx" {}
 

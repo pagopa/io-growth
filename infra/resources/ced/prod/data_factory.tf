@@ -1,7 +1,3 @@
-data "azuread_group" "admins" {
-  display_name = "${local.prefix}-${local.env_short}-adgroup-admin"
-}
-
 module "data_factory" {
   source = "../_modules/data_factory"
 
@@ -20,13 +16,8 @@ module "data_factory" {
   private_dns_zone_datafactory_id = module.dns.private_dns_zones["datafactory"].id
   private_dns_zone_adf_portal_id  = module.dns.private_dns_zones["adf"].id
 
-  cosmosdb_resource_id = module.cosmos_db.cosmos_db.id
-}
-
-resource "azurerm_role_assignment" "adf_admins_contributor" {
-  scope                = module.data_factory.data_factory.id
-  role_definition_name = "Data Factory Contributor"
-  principal_id         = data.azuread_group.admins.object_id
+  cosmosdb_resource_id   = module.cosmos_db.cosmos_db.id
+  admins_group_object_id = local.data_factory_admins_group_object_id
 }
 
 # Control-plane read, needed by ADF to list databases and containers in linked services.

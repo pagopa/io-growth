@@ -62,3 +62,8 @@ variable "cosmosdb_resource_id" {
   type        = string
   description = "Resource id of the Cosmos DB account the Data Factory connects to"
 }
+
+variable "admins_group_object_id" {
+  type        = string
+  description = "Object id of the Entra group granted Data Factory Contributor"
+}

@@ -16,7 +16,8 @@ type RequestErrorScreenEvent = {
 };
 
 const isPhotoErrorCode = (code: number) => code >= 904 && code <= 911;
-const isAddressErrorCode = (code: number) => code >= 200 && code <= 209;
+export const isAddressErrorCode = (code: number) =>
+  (code >= 200 && code <= 209) || code === 310;
 const isResidentialAddressErrorCode = (code: number) =>
   code >= 212 && code <= 214;
 

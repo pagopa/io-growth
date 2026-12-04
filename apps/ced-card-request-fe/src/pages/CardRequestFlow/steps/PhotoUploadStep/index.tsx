@@ -67,6 +67,10 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
       validate() {
         if (!photo && !photoBase64) {
           setError('È necessario caricare una foto per procedere');
+          trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR', {
+            event_category: 'KO',
+            event_type: 'screen_view',
+          });
           return false;
         }
         return true;
@@ -81,6 +85,10 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
 
       if (!isAllowedPhotoType(file.type)) {
         setError('Formato file non valido. Carica un file JPG, JPEG o PNG.');
+        trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR', {
+          event_category: 'KO',
+          event_type: 'screen_view',
+        });
         return;
       }
 
@@ -242,11 +250,6 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
           <Button
             variant="contained"
             component="label"
-            onClick={() =>
-              trackCardRequestEvent('CED_REQUEST_PHOTO_ADD', {
-                event_type: 'tap',
-              })
-            }
             sx={{
               bgcolor: theme.palette.common.primaryButton,
               textTransform: 'none',
@@ -258,6 +261,11 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
               type="file"
               accept="image/jpeg, image/jpg, image/png, application/image"
               hidden
+              onClick={() =>
+                trackCardRequestEvent('CED_REQUEST_PHOTO_ADD', {
+                  event_type: 'tap',
+                })
+              }
               onChange={handleFileChange}
             />
           </Button>

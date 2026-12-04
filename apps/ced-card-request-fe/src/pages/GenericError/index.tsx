@@ -11,7 +11,10 @@ import { useTrackErrorEvent } from '../../mixpanel/useTrackErrorEvent';
 import { GENERIC_ERROR_CONFIG } from './constants';
 import { APP_ROUTES } from '../../app/routeConfig';
 import { closeError } from './closeError';
-import { getRequestErrorScreenEvent } from '../../mixpanel/requestErrorEvent';
+import {
+  getRequestErrorScreenEvent,
+  isAddressErrorCode,
+} from '../../mixpanel/requestErrorEvent';
 import { useTrackLandedInPage } from '../../mixpanel/useTrackLandedInPage';
 import { trackCardRequestEvent } from '../../mixpanel/trackEvent';
 
@@ -195,8 +198,9 @@ export default function GenericError({
       trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR_CHANGE', {
         event_type: 'tap',
       });
+    } else {
+      trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' });
     }
-    trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' });
     closeError({
       onClose,
       retry: Boolean(errorState?.retry),
@@ -253,10 +257,7 @@ export default function GenericError({
       trackCardRequestEvent('CED_REQUEST_RESIDENTIAL_ADDRESS_ERROR_INFO', {
         event_type: 'tap',
       });
-    } else if (
-      errorCodes.length > 0 &&
-      errorCodes.every((code) => code >= 200 && code <= 209)
-    ) {
+    } else if (errorCodes.length > 0 && errorCodes.every(isAddressErrorCode)) {
       trackCardRequestEvent('CED_REQUEST_ADDRESS_ERROR_INFO', {
         event_type: 'tap',
       });

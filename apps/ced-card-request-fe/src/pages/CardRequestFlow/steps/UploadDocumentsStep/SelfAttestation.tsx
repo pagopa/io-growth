@@ -9,6 +9,7 @@ import type { StepRef } from '../../types';
 import { useToast } from '../../../../contexts';
 import { makeSelectConfirmationField } from '../../../../features/confirmation/reducer';
 import { useAppSelector } from '../../../../hooks';
+import { trackCardRequestEvent } from '../../../../mixpanel/trackEvent';
 
 export const SelfAttestation = forwardRef<StepRef>(
   function SelfAttestation(_, ref) {
@@ -29,6 +30,10 @@ export const SelfAttestation = forwardRef<StepRef>(
           );
           if (error) {
             showToast('Completa le informazioni per continuare', 'error');
+            trackCardRequestEvent('CED_REQUEST_DOCUMENT_REQUIRED_ERROR', {
+              event_category: 'KO',
+              event_type: 'screen_view',
+            });
             return false;
           }
         }
@@ -39,6 +44,10 @@ export const SelfAttestation = forwardRef<StepRef>(
         ) {
           setCompanionError('* Campo obbligatorio');
           showToast('Completa le informazioni per continuare', 'error');
+          trackCardRequestEvent('CED_REQUEST_DOCUMENT_REQUIRED_ERROR', {
+            event_category: 'KO',
+            event_type: 'screen_view',
+          });
           return false;
         }
 

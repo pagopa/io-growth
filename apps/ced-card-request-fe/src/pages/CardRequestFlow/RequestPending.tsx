@@ -5,9 +5,15 @@ import { FlowNotice } from '../../components/FlowNotice';
 import pendingIcon from '../../components/FlowNotice/pending.svg';
 import { selectNumDomus } from '../../features/status/selectors';
 import { useAppSelector } from '../../hooks';
+import { useTrackLandedInPage } from '../../mixpanel/useTrackLandedInPage';
+import { trackCardRequestEvent } from '../../mixpanel/trackEvent';
 
 export default function RequestPending() {
   const numDomus = useAppSelector(selectNumDomus);
+  useTrackLandedInPage('CED_REQUEST_ON_EVALUATION', {
+    event_category: 'KO',
+  });
+
   return (
     <FlowNotice
       icon={pendingIcon}
@@ -40,6 +46,11 @@ export default function RequestPending() {
       {numDomus ? (
         <CopyToClipboardButton
           textToCopy={numDomus}
+          onCopy={() =>
+            trackCardRequestEvent('CED_REQUEST_ON_EVALUATION_COPY_NUMBER', {
+              event_type: 'tap',
+            })
+          }
           label="Copia numero"
           variant="contained"
           a11yMessage="Numero Domus copiato"

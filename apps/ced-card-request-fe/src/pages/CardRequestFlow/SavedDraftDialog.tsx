@@ -2,6 +2,7 @@ import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import { Box, Button, useTheme } from '@mui/material';
 import { Body, MobileSpinnerLoader, Title, VSpacer } from '@pagopa/io-core-ui';
 import { useEffect, useState } from 'react';
+import { useTrackLandedInPage } from '../../mixpanel/useTrackLandedInPage';
 
 interface SavedDraftDialogProps {
   onClose: () => void;
@@ -14,6 +15,7 @@ export function SavedDraftDialog({
 }: Readonly<SavedDraftDialogProps>) {
   const theme = useTheme();
   const [saved, setSaved] = useState(false);
+  useTrackLandedInPage('CED_REQUEST_DRAFT_SAVED', undefined, saved);
 
   useEffect(() => {
     const id = setTimeout(() => setSaved(true), 2000);

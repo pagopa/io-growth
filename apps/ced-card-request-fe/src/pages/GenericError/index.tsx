@@ -194,11 +194,7 @@ export default function GenericError({
     : String(content.errorCode);
 
   const handleClose = useCallback(() => {
-    if ((closeLabel ?? content.closeLabel) === 'Cambia foto') {
-      trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR_CHANGE', {
-        event_type: 'tap',
-      });
-    } else {
+    if (!onClose) {
       trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' });
     }
     closeError({
@@ -211,7 +207,7 @@ export default function GenericError({
       goBack: () => navigate(-1),
       closeWebview: () => window.location.replace('iossoapi://cancel'),
     });
-  }, [navigate, onClose, errorState?.retry, closeLabel, content.closeLabel]);
+  }, [navigate, onClose, errorState?.retry]);
 
   const handleRetry =
     onRetry ??

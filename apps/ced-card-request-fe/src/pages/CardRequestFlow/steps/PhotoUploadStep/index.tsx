@@ -8,7 +8,7 @@ import {
   VSpacer,
 } from '@pagopa/io-core-ui';
 import { MIButton } from '@pagopa/mui-italia';
-import { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { MarkdownRenderer } from '../../../../components/Typography/MarkdownRender';
 import { StepCard } from '../../StepCard';
 import type { StepRef } from '../../types';
@@ -63,6 +63,14 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
       preview ? 'preview' : 'idle',
     );
 
+    useEffect(() => {
+      if (uploadState === 'preview') {
+        trackCardRequestEvent('CED_REQUEST_PHOTO_PREVIEW', {
+          event_type: 'screen_view',
+        });
+      }
+    }, [uploadState]);
+
     useImperativeHandle(ref, () => ({
       validate() {
         if (!photo && !photoBase64) {
@@ -116,9 +124,6 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
         const photoB64 = await fileToBase64(finalProcessedFile);
         dispatch(setFile(photoB64));
         setUploadState('preview');
-        trackCardRequestEvent('CED_REQUEST_PHOTO_PREVIEW', {
-          event_type: 'screen_view',
-        });
       } catch (err) {
         console.error("Errore durante l'elaborazione dell'immagine:", err);
         trackCardRequestEvent('CED_REQUEST_PHOTO_TECHNICAL_ERROR', {

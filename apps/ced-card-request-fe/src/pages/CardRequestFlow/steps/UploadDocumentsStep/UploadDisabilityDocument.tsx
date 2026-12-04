@@ -89,6 +89,10 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
           selectedCompanionValue === undefined
         ) {
           setCompanionError('* Campo obbligatorio');
+          trackCardRequestEvent('CED_REQUEST_DOCUMENT_REQUIRED_ERROR', {
+            event_category: 'KO',
+            event_type: 'screen_view',
+          });
           return false;
         }
 

@@ -247,6 +247,9 @@ export default function CardRequestFlowPage() {
         onRetry={savePhoto}
         onClose={() => {
           if (isPhotoValidationError) {
+            trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR_CHANGE', {
+              event_type: 'tap',
+            });
             dispatch(clearPhoto());
             setPhotoPreview('');
           }

@@ -84,7 +84,7 @@ const DiscoverySection = () => {
           sx={{ color: theme.palette.common.primaryButton }}
           onClick={handleShowAllClick}
         >
-          Mostra tutti
+          Mostra tutte
         </Button>
       </Stack>
       {renderList()}

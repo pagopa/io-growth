@@ -87,7 +87,7 @@ export default function HomePage() {
                 label: 'Scopri dove usarla',
                 onClick: handleOpenEUList,
               }}
-              message="Diversi Paesi dell'Unione Europea offrono opportunità a chi ha la Carta Europea della Disabilità"
+              message="Diversi Paesi dell'Unione Europea offrono opportunità a chi ha la Carta Europea della Disabilità."
               title="Sai che la Carta vale anche in Europa?"
               variant="primary"
               illustration={<IllusMIEarth size={56} />}

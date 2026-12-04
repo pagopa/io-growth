@@ -127,3 +127,39 @@ resource "azurerm_dns_txt_record" "dmarc" {
 
   tags = var.tags
 }
+
+###########################
+# Private DNS Zones (ADF)
+###########################
+
+resource "azurerm_private_dns_zone" "datafactory" {
+  name                = "privatelink.datafactory.azure.net"
+  resource_group_name = var.resource_group_name
+
+  tags = var.tags
+}
+
+resource "azurerm_private_dns_zone_virtual_network_link" "datafactory" {
+  name                  = var.virtual_network.name
+  resource_group_name   = var.resource_group_name
+  private_dns_zone_name = azurerm_private_dns_zone.datafactory.name
+  virtual_network_id    = var.virtual_network.id
+
+  tags = var.tags
+}
+
+resource "azurerm_private_dns_zone" "adf" {
+  name                = "privatelink.adf.azure.com"
+  resource_group_name = var.resource_group_name
+
+  tags = var.tags
+}
+
+resource "azurerm_private_dns_zone_virtual_network_link" "adf" {
+  name                  = var.virtual_network.name
+  resource_group_name   = var.resource_group_name
+  private_dns_zone_name = azurerm_private_dns_zone.adf.name
+  virtual_network_id    = var.virtual_network.id
+
+  tags = var.tags
+}

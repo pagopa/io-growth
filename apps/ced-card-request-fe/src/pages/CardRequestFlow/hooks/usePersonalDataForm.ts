@@ -20,6 +20,8 @@ type PersonalDataFormType = {
   rules?: ValidationRules;
 };
 
+export const NON_EU_CITIZENSHIP = 3;
+
 const cittadinanzaOptions = [
   { label: 'Italiana', value: '0' },
   { label: 'Altro Paese UE', value: '2' },

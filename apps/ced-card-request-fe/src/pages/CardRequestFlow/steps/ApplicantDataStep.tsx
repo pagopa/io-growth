@@ -1,5 +1,6 @@
 import { Box } from '@mui/material';
 import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
+import { itIT } from '@mui/x-date-pickers/locales';
 import { Body, Title, VSpacer } from '@pagopa/io-core-ui';
 import { format, parseISO } from 'date-fns';
 import { forwardRef, Fragment, useImperativeHandle, useState } from 'react';
@@ -144,6 +145,8 @@ export const ApplicantDataStep = forwardRef<StepRef>(
                 label="Scadenza del permesso di soggiorno"
                 format="dd/MM/yyyy"
                 localeText={{
+                  ...itIT.components.MuiLocalizationProvider.defaultProps
+                    .localeText,
                   toolbarTitle: 'Scadenza del permesso di soggiorno',
                   cancelButtonLabel: 'Annulla',
                   okButtonLabel: 'Conferma',

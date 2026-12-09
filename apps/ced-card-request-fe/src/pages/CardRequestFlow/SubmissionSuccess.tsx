@@ -1,8 +1,9 @@
 import { Check } from '@mui/icons-material';
-import { Box, Button, useTheme } from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { Title, VSpacer } from '@pagopa/io-core-ui';
+import { useRef } from 'react';
 import { MarkdownRenderer } from '../../components/Typography/MarkdownRender';
-import { CopyToClipboardButton } from '../../components';
+import { CopyToClipboardButton, SurveyBanner } from '../../components';
 import { useAppSelector } from '../../hooks';
 import { selectNumDomus } from '../../features/status/selectors';
 import { useTrackLandedInPage } from '../../mixpanel/useTrackLandedInPage';
@@ -11,15 +12,8 @@ export default function SubmissionSuccess() {
   const theme = useTheme();
   useTrackLandedInPage('CED_CARD_REQUEST_SUCCESS');
 
-  const onClose = () => window.location.replace('iossoapi://cancel');
-
   const numDomus = useAppSelector(selectNumDomus);
-
-  const handleClose = () => {
-    if (onClose) {
-      onClose();
-    }
-  };
+  const headingRef = useRef<HTMLDivElement>(null);
 
   const markdownContent = numDomus
     ? `Riceverai un messaggio su IO con gli aggiornamenti sulla tua richiesta.
@@ -34,15 +28,15 @@ Il numero identificativo della pratica non è disponibile al momento.`;
         position: 'fixed',
         inset: 0,
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        flexDirection: 'column',
+        overflowY: 'auto',
         backgroundColor: theme.palette.common.neutralGray,
-        p: 2,
-        mx: 2,
+        p: 3,
       }}
     >
       <Box
         sx={{
+          mt: 'auto',
           p: { xs: 3, sm: 4 },
           textAlign: 'center',
         }}
@@ -65,7 +59,9 @@ Il numero identificativo della pratica non è disponibile al momento.`;
           />
         </Box>
 
-        <Title variant="MD" text="Richiesta inviata!" />
+        <Box ref={headingRef} tabIndex={-1} sx={{ outline: 'none' }}>
+          <Title variant="MD" text="Richiesta inviata!" />
+        </Box>
         <VSpacer size={8} />
         <MarkdownRenderer content={markdownContent} />
         <VSpacer size={32} />
@@ -92,14 +88,10 @@ Il numero identificativo della pratica non è disponibile al momento.`;
               aria-label="Copia numero domus"
             />
           )}
-          <Button
-            variant="text"
-            onClick={handleClose}
-            sx={{ color: theme.palette.common.primaryButton, fontSize: 16 }}
-          >
-            Chiudi
-          </Button>
         </Box>
+      </Box>
+      <Box sx={{ mb: 'auto' }}>
+        <SurveyBanner onClose={() => headingRef.current?.focus()} />
       </Box>
     </Box>
   );

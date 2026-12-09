@@ -75,6 +75,15 @@ const getDisplayedStep = (step: number) =>
   step >= DOCUMENT_UPLOAD_STEP_INDEX ? step - 1 : step;
 
 const STEP_EVENT_NAMES = [
+  'CED_REQUEST_PERSONAL_DATA',
+  'CED_REQUEST_ADDRESS',
+  'CED_REQUEST_PHOTO',
+  'CED_REQUEST_DOCUMENT_SELECTION',
+  'CED_REQUEST_DOCUMENTATION',
+  'CED_REQUEST_SUMMARY',
+];
+
+const LEGACY_STEP_EVENT_NAMES = [
   'CED_CARD_REQUEST_APPLICANT_DATA',
   'CED_CARD_REQUEST_ADDRESS',
   'CED_CARD_REQUEST_PHOTO',
@@ -158,11 +167,36 @@ export default function CardRequestFlowPage() {
   };
 
   useEffect(() => {
+    if (
+      !user ||
+      isLoading ||
+      isDraftError ||
+      isPhotoError ||
+      isConfirmError ||
+      chooseDraft ||
+      draftSaved
+    ) {
+      return;
+    }
+
     trackCardRequestEvent(STEP_EVENT_NAMES[currentStep], {
       event_type: 'screen_view',
       ...stepProperties(currentStep),
     });
-  }, [currentStep]);
+    trackCardRequestEvent(LEGACY_STEP_EVENT_NAMES[currentStep], {
+      event_type: 'screen_view',
+      ...stepProperties(currentStep),
+    });
+  }, [
+    currentStep,
+    user,
+    isLoading,
+    isDraftError,
+    isPhotoError,
+    isConfirmError,
+    chooseDraft,
+    draftSaved,
+  ]);
 
   useEffect(() => {
     requestAnimationFrame(() => {
@@ -188,6 +222,7 @@ export default function CardRequestFlowPage() {
         title="Non è stato possibile salvare i dati"
         description="Se il problema persiste, riprova in un secondo momento."
         network={isNetworkError(draftError)}
+        fallbackRequestErrorEventName="CED_REQUEST_ADDRESS_SAVING_ERROR"
         multiTitle="Ci sono alcuni errori nei tuoi dati anagrafici"
         moreInfoLabel="Scopri di più"
         onRetry={saveFirstDraftData}
@@ -205,12 +240,16 @@ export default function CardRequestFlowPage() {
         title="Non è stato possibile salvare la foto"
         description="Se il problema persiste, riprova in un secondo momento."
         network={isNetworkError(photoError)}
+        fallbackRequestErrorEventName="CED_REQUEST_PHOTO_SAVING_ERROR"
         multiTitle="La foto non è idonea"
         closeLabel={isPhotoValidationError ? 'Cambia foto' : undefined}
         moreInfoLabel="Scopri di più"
         onRetry={savePhoto}
         onClose={() => {
           if (isPhotoValidationError) {
+            trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR_CHANGE', {
+              event_type: 'tap',
+            });
             dispatch(clearPhoto());
             setPhotoPreview('');
           }
@@ -235,8 +274,16 @@ export default function CardRequestFlowPage() {
   if (chooseDraft) {
     return (
       <DraftChoice
-        onResume={() => setChooseDraft(false)}
+        onResume={() => {
+          trackCardRequestEvent('CED_REQUEST_DRAFT_RESUME', {
+            event_type: 'tap',
+          });
+          setChooseDraft(false);
+        }}
         onNew={() => {
+          trackCardRequestEvent('CED_REQUEST_DRAFT_NEW', {
+            event_type: 'tap',
+          });
           dispatch(resetRequestForm());
           dispatch(setForm({ nome: user.givenName, cognome: user.familyName }));
           dispatch(resetConfirmationForm());
@@ -266,15 +313,31 @@ export default function CardRequestFlowPage() {
         event_type: 'tap',
         ...stepProperties(currentStep),
       });
+      if (currentStep === 0) {
+        trackCardRequestEvent('CED_REQUEST_PERSONAL_DATA_CONFIRMED', {
+          event_type: 'tap',
+        });
+      }
+      if (currentStep === 1) {
+        trackCardRequestEvent('CED_REQUEST_ADDRESS_CONFIRMED', {
+          event_type: 'tap',
+        });
+      }
       if (currentStep === 1) {
         saveFirstDraftData();
         return;
       }
       if (currentStep === 2) {
+        trackCardRequestEvent('CED_REQUEST_PHOTO_CONTINUE', {
+          event_type: 'tap',
+        });
         savePhoto();
         return;
       }
       if (currentStep === 3) {
+        trackCardRequestEvent('CED_REQUEST_DOCUMENT_SELECTED', {
+          event_type: 'tap',
+        });
         const nextStep = getNextStepAfterDocumentType(confirmationForm);
         setCurrentStep(nextStep);
         return;
@@ -316,7 +379,12 @@ export default function CardRequestFlowPage() {
         <StepContent
           ref={stepRef}
           onEditApplicant={() => setCurrentStep(0)}
-          onEditAddress={() => setCurrentStep(1)}
+          onEditAddress={() => {
+            trackCardRequestEvent('CED_REQUEST_ADDRESS_CHANGE', {
+              event_type: 'tap',
+            });
+            setCurrentStep(1);
+          }}
           onEditPhoto={() => setCurrentStep(2)}
           onEditJudgment={() => setCurrentStep(4)}
           onPhotoPreviewChange={(url: string) => setPhotoPreview(url)}
@@ -357,6 +425,9 @@ export default function CardRequestFlowPage() {
                     trackCardRequestEvent('CED_CARD_REQUEST_RESUME_LATER', {
                       event_type: 'tap',
                       ...stepProperties(currentStep),
+                    });
+                    trackCardRequestEvent('CED_REQUEST_FLOW_PAUSED', {
+                      event_type: 'tap',
                     });
                     setDraftSaved(true);
                   }

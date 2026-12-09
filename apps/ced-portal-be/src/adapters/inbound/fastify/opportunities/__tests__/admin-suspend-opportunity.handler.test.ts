@@ -15,6 +15,7 @@ import { mountAdminSuspendOpportunityHandler } from "../admin-suspend-opportunit
 
 const baseSession = {
   firstName: "Mario",
+  fiscalNumber: "GDNNWA12H81Y874F",
   lastName: "Rossi",
   operatorExternalId: "",
   operatorName: "",

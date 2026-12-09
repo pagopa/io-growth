@@ -8,7 +8,7 @@ import {
   VSpacer,
 } from '@pagopa/io-core-ui';
 import { MIButton } from '@pagopa/mui-italia';
-import { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { MarkdownRenderer } from '../../../../components/Typography/MarkdownRender';
 import { StepCard } from '../../StepCard';
 import type { StepRef } from '../../types';
@@ -22,6 +22,7 @@ import {
   setFile,
   setPreview,
 } from '../../../../features/photo-upload/reducer';
+import { trackCardRequestEvent } from '../../../../mixpanel/trackEvent';
 
 type UploadState = 'idle' | 'loading' | 'preview';
 
@@ -62,10 +63,22 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
       preview ? 'preview' : 'idle',
     );
 
+    useEffect(() => {
+      if (uploadState === 'preview') {
+        trackCardRequestEvent('CED_REQUEST_PHOTO_PREVIEW', {
+          event_type: 'screen_view',
+        });
+      }
+    }, [uploadState]);
+
     useImperativeHandle(ref, () => ({
       validate() {
         if (!photo && !photoBase64) {
           setError('È necessario caricare una foto per procedere');
+          trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR', {
+            event_category: 'KO',
+            event_type: 'screen_view',
+          });
           return false;
         }
         return true;
@@ -80,6 +93,10 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
 
       if (!isAllowedPhotoType(file.type)) {
         setError('Formato file non valido. Carica un file JPG, JPEG o PNG.');
+        trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR', {
+          event_category: 'KO',
+          event_type: 'screen_view',
+        });
         return;
       }
 
@@ -109,6 +126,10 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
         setUploadState('preview');
       } catch (err) {
         console.error("Errore durante l'elaborazione dell'immagine:", err);
+        trackCardRequestEvent('CED_REQUEST_PHOTO_TECHNICAL_ERROR', {
+          event_category: 'KO',
+          event_type: 'screen_view',
+        });
         const errorMessage =
           err instanceof Error
             ? err.message
@@ -127,6 +148,9 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
       dispatch(resetPhoto());
       onPhotoPreviewChange?.('');
       setUploadState('idle');
+      trackCardRequestEvent('CED_REQUEST_PHOTO_CHANGE', {
+        event_type: 'tap',
+      });
     };
 
     if (uploadState === 'loading') {
@@ -194,7 +218,15 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
         <VSpacer />
         <MarkdownRenderer content={markdownContent} />
         <VSpacer size={4} />
-        <MIButton variant="text" onClick={() => setGuidelinesOpen(true)}>
+        <MIButton
+          variant="text"
+          onClick={() => {
+            trackCardRequestEvent('CED_REQUEST_PHOTO_INFO', {
+              event_type: 'tap',
+            });
+            setGuidelinesOpen(true);
+          }}
+        >
           Leggi le indicazioni complete
         </MIButton>
 
@@ -233,7 +265,13 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
             <input
               type="file"
               accept="image/jpeg, image/jpg, image/png, application/image"
+              capture="user"
               hidden
+              onClick={() =>
+                trackCardRequestEvent('CED_REQUEST_PHOTO_ADD', {
+                  event_type: 'tap',
+                })
+              }
               onChange={handleFileChange}
             />
           </Button>

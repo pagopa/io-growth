@@ -14,6 +14,7 @@ export interface CopyToClipboardButtonProps extends Omit<
   label?: ReactNode;
   /** Message announced to screen readers after a successful copy. */
   a11yMessage?: string;
+  onCopy?: () => void;
   iconPosition?: 'start' | 'end';
   iconColor?:
     | 'inherit'
@@ -38,6 +39,7 @@ export const CopyToClipboardButton = ({
   textToCopy,
   label,
   a11yMessage = 'Copiato',
+  onCopy,
   sx,
   iconColor,
   iconPosition = 'end',
@@ -53,6 +55,7 @@ export const CopyToClipboardButton = ({
     if (!textToCopy) return;
     try {
       await navigator.clipboard.writeText(textToCopy);
+      onCopy?.();
       setCopied(true);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 2000);

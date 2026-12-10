@@ -31,3 +31,9 @@ export const Footer = () => {
     </Box>
   );
 };
+
+export const LegalFooter = () => (
+  <Box component="footer">
+    <FooterLegal content={legalContent} />
+  </Box>
+);

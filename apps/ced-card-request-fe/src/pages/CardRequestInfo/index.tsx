@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '../../app/routeConfig';
 import { trackCardRequestEvent } from '../../mixpanel/trackEvent';
 import { useTrackLandedInPage } from '../../mixpanel/useTrackLandedInPage';
+import { getRequestInfoLinkTapped } from '../../mixpanel/requestInfoEvent';
 import { MarkdownRenderer } from '../../components/Typography/MarkdownRender';
 import { CED_INFORMATION_URL, ELIGIBILITY_HELP_URL } from '../../externalLinks';
 import CED_hero from '../../../public/CED_hero.png';
@@ -18,10 +19,23 @@ export default function CardRequestInfoPage() {
   const theme = useTheme();
 
   useTrackLandedInPage('CED_CARD_REQUEST_INFO');
+  useTrackLandedInPage('CED_REQUEST_HOMEPAGE');
 
   const handleContinue = () => {
     trackCardRequestEvent('CED_CARD_REQUEST_START', { event_type: 'tap' });
+    trackCardRequestEvent('CED_REQUEST_START', { event_type: 'tap' });
     navigate(APP_ROUTES.CONSENT);
+  };
+
+  const handleInfoLinkClick = (label: string, href: string) => {
+    const linkTapped = getRequestInfoLinkTapped(label, href);
+
+    if (linkTapped) {
+      trackCardRequestEvent('CED_REQUEST_INFO', {
+        event_type: 'tap',
+        link_tapped: linkTapped,
+      });
+    }
   };
 
   const markdownContent = `
@@ -60,7 +74,10 @@ export default function CardRequestInfoPage() {
           pb: 'calc(200px + env(safe-area-inset-bottom, 0px))',
         }}
       >
-        <MarkdownRenderer content={markdownContent} />
+        <MarkdownRenderer
+          content={markdownContent}
+          onLinkClick={handleInfoLinkClick}
+        />
       </Box>
       <Box
         sx={{
@@ -93,7 +110,10 @@ export default function CardRequestInfoPage() {
         <Button
           fullWidth
           variant="text"
-          onClick={() => window.location.replace('iossoapi://cancel')}
+          onClick={() => {
+            trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' });
+            window.location.replace('iossoapi://cancel');
+          }}
           sx={{
             mt: 1,
             color: theme.palette.common.primaryButton,

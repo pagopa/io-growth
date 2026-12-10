@@ -20,6 +20,7 @@ import {
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { CompanionAvailabilityRadioGroup } from './CompanionAvailabilityRadioGroup';
 import type { StepRef } from '../../types';
+import { trackCardRequestEvent } from '../../../../mixpanel/trackEvent';
 
 const markdownContent = `Dimensione massima 2 MB
 Formato .pdf o .jpg
@@ -76,6 +77,10 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
       validate: () => {
         if (!uploadedDocument) {
           setValidationError('Campo obbligatorio');
+          trackCardRequestEvent('CED_REQUEST_DOCUMENT_REQUIRED_ERROR', {
+            event_category: 'KO',
+            event_type: 'screen_view',
+          });
           return false;
         }
 
@@ -84,6 +89,10 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
           selectedCompanionValue === undefined
         ) {
           setCompanionError('* Campo obbligatorio');
+          trackCardRequestEvent('CED_REQUEST_DOCUMENT_REQUIRED_ERROR', {
+            event_category: 'KO',
+            event_type: 'screen_view',
+          });
           return false;
         }
 
@@ -102,6 +111,10 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
 
       if (!validation.isValid) {
         setValidationError(validation.message);
+        trackCardRequestEvent('CED_REQUEST_DOCUMENT_UPLOAD_ERROR', {
+          event_category: 'KO',
+          event_type: 'screen_view',
+        });
         e.target.value = '';
         return;
       }
@@ -112,6 +125,10 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
 
         if (!base64Validation.isValid) {
           setValidationError(base64Validation.message);
+          trackCardRequestEvent('CED_REQUEST_DOCUMENT_UPLOAD_ERROR', {
+            event_category: 'KO',
+            event_type: 'screen_view',
+          });
           e.target.value = '';
           return;
         }
@@ -122,11 +139,18 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
         setValidationError(undefined);
         setCompanionError(undefined);
         setUploadState('preview');
+        trackCardRequestEvent('CED_REQUEST_DOCUMENT_UPLOAD_CONFIRMED', {
+          event_type: 'tap',
+        });
       } catch (error) {
         console.error('Errore durante la conversione del file:', error);
         setValidationError(
           'Non è stato possibile caricare il documento. Riprova.',
         );
+        trackCardRequestEvent('CED_REQUEST_DOCUMENT_UPLOAD_ERROR', {
+          event_category: 'KO',
+          event_type: 'screen_view',
+        });
         e.target.value = '';
       }
     };

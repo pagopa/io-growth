@@ -6,6 +6,7 @@ import { StepCard } from '../StepCard';
 import type { StepRef } from '../types';
 import { useAddressDataForm } from '../hooks/useAddressDataForm';
 import { useStepValidation } from '../hooks/useStepValidation';
+import { trackCardRequestEvent } from '../../../mixpanel/trackEvent';
 
 export const AddressStep = forwardRef<StepRef>(function AddressStep(_, ref) {
   const addressFields = useAddressDataForm();
@@ -13,7 +14,26 @@ export const AddressStep = forwardRef<StepRef>(function AddressStep(_, ref) {
   const { errors, validate, resetFieldError } =
     useStepValidation(addressFields);
 
-  useImperativeHandle(ref, () => ({ validate }));
+  useImperativeHandle(ref, () => ({
+    validate() {
+      const isValid = validate();
+      const addressField = addressFields.find(
+        ({ field }) => field === 'indirizzoRec',
+      );
+
+      if (
+        addressField?.rules?.maxLength !== undefined &&
+        addressField.value.trim().length > addressField.rules.maxLength
+      ) {
+        trackCardRequestEvent('CED_REQUEST_ADDRESS_EXCEEDED', {
+          event_category: 'KO',
+          event_type: 'screen_view',
+        });
+      }
+
+      return isValid;
+    },
+  }));
 
   return (
     <StepCard>

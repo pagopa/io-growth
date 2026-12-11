@@ -19,6 +19,9 @@ locals {
 
   secrets_id_template = "${data.azurerm_key_vault.common.vault_uri}secrets/%s"
 
+  # Object id of the ced-p-adgroup-admin Entra group; the CI identity cannot read Graph.
+  data_factory_admins_group_object_id = "e4826f8a-fe52-45a2-96e2-513104f623b0"
+
   portal_be_container_app_name = provider::dx::resource_name({
     prefix          = local.prefix
     environment     = local.env_short

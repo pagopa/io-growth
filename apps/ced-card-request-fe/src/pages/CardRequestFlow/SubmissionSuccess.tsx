@@ -7,10 +7,12 @@ import { CopyToClipboardButton, SurveyBanner } from '../../components';
 import { useAppSelector } from '../../hooks';
 import { selectNumDomus } from '../../features/status/selectors';
 import { useTrackLandedInPage } from '../../mixpanel/useTrackLandedInPage';
+import { trackCardRequestEvent } from '../../mixpanel/trackEvent';
 
 export default function SubmissionSuccess() {
   const theme = useTheme();
   useTrackLandedInPage('CED_CARD_REQUEST_SUCCESS');
+  useTrackLandedInPage('CED_REQUEST_UX_SUCCESS');
 
   const numDomus = useAppSelector(selectNumDomus);
   const headingRef = useRef<HTMLDivElement>(null);
@@ -76,6 +78,11 @@ Il numero identificativo della pratica non è disponibile al momento.`;
           {numDomus && (
             <CopyToClipboardButton
               textToCopy={numDomus}
+              onCopy={() =>
+                trackCardRequestEvent('CED_REQUEST_UX_SUCCESS_COPY_NUMBER', {
+                  event_type: 'tap',
+                })
+              }
               a11yMessage="Numero Domus copiato"
               size="medium"
               variant="contained"

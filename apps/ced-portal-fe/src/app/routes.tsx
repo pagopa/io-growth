@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AppLayout } from '../layouts/AppLayout';
+import { PublicLayout } from '../layouts/PublicLayout';
 import { ProtectedRoute } from '../core/auth/ProtectedRoute';
 import {
   APP_ROUTES,
@@ -20,6 +21,8 @@ import {
   LocationsPage,
   LocationDetailPage,
   CreateLocationPage,
+  PrivacyPolicyPage,
+  TermsOfServicePage,
 } from './routeConfig';
 
 export function AppRoutes() {
@@ -74,6 +77,16 @@ export function AppRoutes() {
         <Route path={APP_ROUTES.ACS} element={<AcsPage />} />
         <Route path={APP_ROUTES.AUTHORIZE} element={<AuthorizePage />} />
         <Route path={APP_ROUTES.UNAUTHORIZED} element={<UnauthorizedPage />} />
+        <Route element={<PublicLayout />}>
+          <Route
+            path={APP_ROUTES.PRIVACY_POLICY}
+            element={<PrivacyPolicyPage />}
+          />
+          <Route
+            path={APP_ROUTES.TERMS_OF_SERVICE}
+            element={<TermsOfServicePage />}
+          />
+        </Route>
         <Route element={<ProtectedRoute />}>
           <Route
             path="/app"

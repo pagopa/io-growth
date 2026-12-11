@@ -5,7 +5,7 @@ import { trackCardRequestEvent } from '../../mixpanel/trackEvent';
 import { useTrackLandedInPage } from '../../mixpanel/useTrackLandedInPage';
 import { getRequestInfoLinkTapped } from '../../mixpanel/requestInfoEvent';
 import { MarkdownRenderer } from '../../components/Typography/MarkdownRender';
-import { CED_INFORMATION_URL, ELIGIBILITY_HELP_URL } from '../../externalLinks';
+import { ELIGIBILITY_HELP_URL } from '../../externalLinks';
 import CED_hero from '../../../public/CED_hero.png';
 import CED_frame1 from '../../../public/CED_frame1.png';
 import CED_frame2 from '../../../public/CED_frame2.png';

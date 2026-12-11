@@ -88,7 +88,7 @@ export default function EuropeanOpportunitiesPage() {
     <Box>
       <PageHeader
         title="Opportunità in Europa"
-        subtitle="Puoi accedere alle opportunità anche in questi Paesi, presentando la versione fisica della tua Carta Europea della Disabilità."
+        subtitle="Puoi accedere alle opportunità anche in questi Paesi, presentando la Carta Europea della Disabilità in formato fisico."
       />
       <Box sx={{ px: 2 }}>
         <List disablePadding>

@@ -43,7 +43,7 @@ const steps = [
     cancelLabel: 'Annulla',
   },
   {
-    title: 'Indica il tuo indirizzo',
+    title: "Indica l'indirizzo di spedizione",
     content: AddressStep,
     confirmLabel: 'Conferma',
     cancelLabel: undefined,
@@ -52,19 +52,19 @@ const steps = [
     title: 'Aggiungi una foto',
     content: PhotoUploadStep,
     confirmLabel: 'Continua',
-    cancelLabel: 'Riprendi più tardi',
+    cancelLabel: 'Salva bozza',
   },
   {
     title: 'Indica il tipo di documento',
     content: DocumentTypeStep,
     confirmLabel: 'Continua',
-    cancelLabel: 'Riprendi più tardi',
+    cancelLabel: 'Salva bozza',
   },
   {
     title: 'Carica il documento',
     content: UploadDocumentsStep,
     confirmLabel: 'Continua',
-    cancelLabel: 'Riprendi più tardi',
+    cancelLabel: 'Salva bozza',
   },
   { title: 'Conferma e invia', content: SummaryStep },
 ];
@@ -365,7 +365,12 @@ export default function CardRequestFlowPage() {
     >
       <PageHeader
         title="Richiesta Carta Europea della Disabilità"
-        subtitle={<Body>Completa i passaggi e invia la richiesta.</Body>}
+        subtitle={
+          <Body>
+            Completa i passaggi per inviare la richiesta. Se vuoi, puoi salvare
+            e riprendere più tardi.
+          </Body>
+        }
         onBack={handleBack}
       />
 
@@ -420,7 +425,7 @@ export default function CardRequestFlowPage() {
             variant="text"
             disabled={isLoading}
             onClick={
-              cancelLabel === 'Riprendi più tardi'
+              cancelLabel === 'Salva bozza'
                 ? () => {
                     trackCardRequestEvent('CED_CARD_REQUEST_RESUME_LATER', {
                       event_type: 'tap',

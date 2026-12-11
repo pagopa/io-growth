@@ -131,7 +131,7 @@ export const DocumentTypeStep = forwardRef<StepRef>(
         field: 'judgment',
         title: DOCUMENT_TYPE_STEP_COPY.judgment.title,
         options: YES_NO_OPTIONS,
-        visible: form.province === 'other',
+        visible: form.province === 'no',
       },
       {
         field: 'inps',

@@ -39,11 +39,11 @@ describe('validateDocumentTypeForm', () => {
   it.each([
     [form({ hasDoc: 'yes' }), { province: 'Campo obbligatorio' }],
     [
-      form({ hasDoc: 'yes', province: 'other' }),
+      form({ hasDoc: 'yes', province: 'no' }),
       { judgment: 'Campo obbligatorio' },
     ],
     [
-      form({ hasDoc: 'yes', province: 'other', judgment: 'no' }),
+      form({ hasDoc: 'yes', province: 'no', judgment: 'no' }),
       { inps: 'Campo obbligatorio' },
     ],
   ])('requires the next field in the active branch', (value, errors) => {

@@ -7,11 +7,10 @@ import type { RootState } from '../../core/store';
 import { ConfermaDomandaRequest } from '../../generated/model';
 
 type YesNo = 'yes' | 'no' | null;
-type Province = 'trento' | 'bolzano' | 'aosta' | 'other' | null;
 
 export type DocumentTypeFormState = {
   hasDoc: YesNo;
-  province: Province;
+  province: YesNo;
   judgment: YesNo;
   inps: YesNo;
 };

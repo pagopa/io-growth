@@ -11,6 +11,7 @@ type AddressDataFormType = {
   field: keyof NuovaDomandaInBozzaRequest;
   options?: Array<{ value: string; label: string }>;
   inputProps?: TextFieldProps['inputProps'];
+  hint?: string;
   rules?: ValidationRules;
 };
 
@@ -55,6 +56,7 @@ const ADDRESS_DATA_FORM_CONFIG: AddressDataFormType[] = [
     label: 'Nome sul citofono',
     field: 'pressoDenominazione',
     type: 'text',
+    hint: 'Se diverso dal nome del titolare',
     rules: { maxLength: 40 },
   },
   {

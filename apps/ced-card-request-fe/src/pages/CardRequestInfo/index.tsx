@@ -5,7 +5,7 @@ import { trackCardRequestEvent } from '../../mixpanel/trackEvent';
 import { useTrackLandedInPage } from '../../mixpanel/useTrackLandedInPage';
 import { getRequestInfoLinkTapped } from '../../mixpanel/requestInfoEvent';
 import { MarkdownRenderer } from '../../components/Typography/MarkdownRender';
-import { CED_INFORMATION_URL, ELIGIBILITY_HELP_URL } from '../../externalLinks';
+import { ELIGIBILITY_HELP_URL } from '../../externalLinks';
 import CED_hero from '../../../public/CED_hero.png';
 import CED_frame1 from '../../../public/CED_frame1.png';
 import CED_frame2 from '../../../public/CED_frame2.png';
@@ -40,23 +40,21 @@ export default function CardRequestInfoPage() {
 
   const markdownContent = `
   \n![](${CED_hero})
-  ## Carta Europea della Disabilità: cos’è e come funziona\n
-  La Carta Europea della Disabilità è il documento che permette alle persone con disabilità di accedere a diverse opportunità su beni e servizi, pubblici o privati, in Italia e in Europa.
+  ## Carta Europea della Disabilità: cos’è e come richiederla\n
+  La Carta Europea della Disabilità è il documento che permette alle persone con disabilità di attestare la propria condizione e accedere a opportunità dedicate su beni e servizi, in Italia e in Europa.
+  \nMostrando la carta, potrai usufruire di **sconti e promozioni** su trasporti, eventi culturali, attività del tempo libero e molto altro presso i partner aderenti.
   \nLa richiesta della carta è **gratuita** e non ci sono limiti di utilizzo.
   \n![](${CED_frame2})
-  ##### Chi può richiederla?
-  Le **persone con disabilità** in possesso di un documento ufficiale che attesti la propria condizione.
-  \n[Consulta le categorie di aventi diritto](${ELIGIBILITY_HELP_URL}).
-  \n
-  ##### Cosa serve
-  Ti basta premere su "Richiedi la Carta" e in pochi passaggi puoi inviare la richiesta all'INPS.
-  \nTi servirà **una tua foto in primo piano**. \nPotrebbe esserti richiesto anche **il documento che attesta l’invalidità**.
-  \nDopo il rilascio, potrai anche aggiungere la versione digitale della carta al Portafoglio.
-  \n
+  ##### Come richiederla?
+  Puoi richiedere la carta a tuo nome, se hai una **disabilità riconosciuta a livello nazionale**, rientri in una delle [categorie di aventi diritto](${ELIGIBILITY_HELP_URL}), e risiedi in Italia.
+  \nTi serviranno:
+  - **una tua foto in primo piano**, che puoi scattare al momento o caricare dalla libreria del dispositivo;
+  - in alcuni casi, la copia digitale del **documento che attesta l’invalidità**.
+  Per iniziare la richiesta premi “Richiedi la carta”. Se hai bisogno di più tempo per inserire alcuni dati, puoi salvare una bozza e riprendere in seguito dal messaggio o dalla scheda del servizio.
+  \nUna volta accolta la domanda, **riceverai la carta per posta** all’indirizzo che hai scelto. In seguito, potrai anche aggiungere la versione digitale al Portafoglio.
+
   ![](${CED_frame1})
-  ##### Come si usa
-  **Nei punti di accesso fisici e online** dei partner, mostra la tua carta per usufruire delle opportunità su trasporti, spettacoli, attività culturali e molto altro.
-  \nPer saperne di più, [vai al sito della Carta Europea della Disabilità](${CED_INFORMATION_URL}).\n
+
   ^^Continuando dichiari di aver letto e compreso [l’Informativa sul trattamento dei dati personali](${PRIVACY_URL}) e i [Termini e condizioni](${TERMS_URL}) del servizio.^^
   `;
 

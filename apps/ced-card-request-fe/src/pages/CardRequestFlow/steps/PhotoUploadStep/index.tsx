@@ -74,7 +74,7 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
     useImperativeHandle(ref, () => ({
       validate() {
         if (!photo && !photoBase64) {
-          setError('È necessario caricare una foto per procedere');
+          setError('Devi caricare una foto per continuare');
           trackCardRequestEvent('CED_REQUEST_PHOTO_ERROR', {
             event_category: 'KO',
             event_type: 'screen_view',

@@ -3,6 +3,7 @@ import { Body, Title } from '@pagopa/io-core-ui';
 
 type MarkdownRendererProps = {
   content: string;
+  onLinkClick?: (label: string, href: string) => void;
 };
 
 const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/;
@@ -11,7 +12,10 @@ const italicRegex = /\*(.*?)\*/;
 const smallRegex = /\^\^(.*?)\^\^/;
 const imageRegex = /!\[([^\]]*)\]\(([^)]+)\)/;
 
-const renderInline = (text: string): React.ReactNode[] => {
+const renderInline = (
+  text: string,
+  onLinkClick?: MarkdownRendererProps['onLinkClick'],
+): React.ReactNode[] => {
   const nodes: React.ReactNode[] = [];
 
   let lastIndex = 0;
@@ -21,9 +25,10 @@ const renderInline = (text: string): React.ReactNode[] => {
     'g',
   );
 
-  let match;
+  while (true) {
+    const match = combinedRegex.exec(text);
+    if (match === null) break;
 
-  while ((match = combinedRegex.exec(text)) !== null) {
     if (match.index > lastIndex) {
       nodes.push(text.slice(lastIndex, match.index));
     }
@@ -54,6 +59,7 @@ const renderInline = (text: string): React.ReactNode[] => {
           href={match[4]}
           target="_blank"
           rel="noreferrer"
+          onClick={() => onLinkClick?.(match[3], match[4])}
         >
           {match[3]}
         </Link>,
@@ -65,7 +71,7 @@ const renderInline = (text: string): React.ReactNode[] => {
     } else if (match[7]) {
       nodes.push(
         <Body key={match.index} fontSize="14px">
-          {renderInline(match[7])}
+          {renderInline(match[7], onLinkClick)}
         </Body>,
       );
     }
@@ -80,7 +86,10 @@ const renderInline = (text: string): React.ReactNode[] => {
   return nodes;
 };
 
-export const MarkdownRenderer = ({ content }: MarkdownRendererProps) => {
+export const MarkdownRenderer = ({
+  content,
+  onLinkClick,
+}: MarkdownRendererProps) => {
   const lines = content.split('\n');
 
   return (
@@ -145,12 +154,12 @@ export const MarkdownRenderer = ({ content }: MarkdownRendererProps) => {
               }}
             >
               <Body>•</Body>
-              <Body>{renderInline(trimmed.slice(2))}</Body>
+              <Body>{renderInline(trimmed.slice(2), onLinkClick)}</Body>
             </Box>
           );
         }
 
-        return <Body key={index}>{renderInline(trimmed)}</Body>;
+        return <Body key={index}>{renderInline(trimmed, onLinkClick)}</Body>;
       })}
     </Box>
   );

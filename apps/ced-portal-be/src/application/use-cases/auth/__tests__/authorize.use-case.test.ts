@@ -13,6 +13,7 @@ describe("makeAuthorizeUseCase", () => {
     const sessionToken = "a".repeat(64);
     const session: Session = {
       firstName: "Mario",
+      fiscalNumber: "GDNNWA12H81Y874F",
       lastName: "Rossi",
       operatorExternalId: "ext-id",
       operatorId: "op-id",
@@ -35,6 +36,7 @@ describe("makeAuthorizeUseCase", () => {
     expect(result).toEqual(
       ok({
         first_name: "Mario",
+        fiscal_number: "GDNNWA12H81Y874F",
         last_name: "Rossi",
         operator_name: "Op Name",
         session_token: sessionToken,

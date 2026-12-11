@@ -1,0 +1,21 @@
+meta {
+  name: Log out the current session
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/logout
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{sessionToken}}
+}
+
+script:post-response {
+  if (res.status === 204) {
+    bru.setEnvVar("sessionToken", "", { persist: false });
+  }
+}

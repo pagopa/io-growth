@@ -16,6 +16,7 @@ import { selectConfirmationPayload } from '../../../features/confirmation/reduce
 import { toApiDateTime } from '../../../features/request-form/date';
 import { getErrorCodes } from '../../../utils';
 import { createIdempotencyKeys } from '../utils/idempotency';
+import { trackCardRequestEvent } from '../../../mixpanel/trackEvent';
 
 const sanitizeObject = <T extends Record<string, unknown>>(data: T): T =>
   Object.fromEntries(
@@ -155,6 +156,9 @@ export const useSaveDataByStep = (next: () => void) => {
         }),
       );
 
+      trackCardRequestEvent('CED_REQUEST_UX_CONVERSION', {
+        event_type: 'tap',
+      });
       navigate(APP_ROUTES.REQUEST_SUCCESS);
     } catch (error) {
       if (error instanceof Error) {

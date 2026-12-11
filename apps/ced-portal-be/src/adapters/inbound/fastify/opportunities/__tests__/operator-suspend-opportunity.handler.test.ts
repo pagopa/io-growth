@@ -15,6 +15,7 @@ import { mountOperatorSuspendOpportunityHandler } from "../operator-suspend-oppo
 
 const baseSession = {
   firstName: "Luca",
+  fiscalNumber: "RSSMRA80A01H501T",
   lastName: "Bianchi",
   operatorExternalId: "",
   operatorName: "",

@@ -15,6 +15,7 @@ import { withUserTypeAuthorization } from "../authorization.js";
 
 const mockAdminSession: Session = {
   firstName: "Mario",
+  fiscalNumber: "GDNNWA12H81Y874F",
   lastName: "Rossi",
   operatorExternalId: "",
   operatorName: "",
@@ -25,6 +26,7 @@ const mockAdminSession: Session = {
 
 const mockOperatorSession: Session = {
   firstName: "Luca",
+  fiscalNumber: "RSSMRA80A01H501T",
   lastName: "Bianchi",
   operatorExternalId: "op-ext-1",
   operatorId: "op-1",

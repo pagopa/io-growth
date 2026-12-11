@@ -3,7 +3,7 @@ import type { BaseError } from "@pagopa/io-core-domain/errors";
 import type { Result } from "neverthrow";
 
 import { del, get, setEx } from "@pagopa/io-core-adapter-redis";
-import { NotFoundError } from "@pagopa/io-core-domain/errors";
+import { GenericError, NotFoundError } from "@pagopa/io-core-domain/errors";
 import { err, ok } from "neverthrow";
 
 import type { SessionRepository } from "../../../domain/ports/outbound/persistence/session.repository.js";
@@ -33,6 +33,16 @@ export const createRedisSessionRepository = (
     ttlSeconds: number,
   ): Promise<Result<void, BaseError>> =>
     setEx(client, SESSION_PREFIX + sessionToken, session, ttlSeconds),
+
+  deleteSession: async (
+    sessionToken: string,
+  ): Promise<Result<void, BaseError>> => {
+    const result = await del(client, SESSION_PREFIX + sessionToken);
+    if (result.isErr()) {
+      return err(new GenericError("Redis session deletion failed"));
+    }
+    return ok(undefined);
+  },
 
   existsRevocationByOperatorExternalId: async (
     operatorExternalId: string,

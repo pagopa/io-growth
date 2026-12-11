@@ -36,6 +36,7 @@ import {
   mountAuthorizeHandler,
   mountInfoReadinessHandler,
   mountInfoStartupHandler,
+  mountLogoutHandler,
   mountOperatorCancelScheduledSuspensionHandler,
   mountOperatorCreateOpportunityHandler,
   mountOperatorCreatePlaceHandler,
@@ -72,6 +73,7 @@ import { createRedisSessionRepository } from "./adapters/outbound/redis/redis-se
 import { createIoCoreTracingRepository } from "./adapters/outbound/tracing/io-core-tracing.repository.js";
 import { makeAcsUseCase } from "./application/use-cases/auth/acs.use-case.js";
 import { makeAuthorizeUseCase } from "./application/use-cases/auth/authorize.use-case.js";
+import { makeLogoutUseCase } from "./application/use-cases/auth/logout.use-case.js";
 import { makeAdminCompleteOnboardingUseCase } from "./application/use-cases/department/admin-complete-onboarding.use-case.js";
 import { makeAdminGetContractSignedUseCase } from "./application/use-cases/department/admin-get-contract-signed.use-case.js";
 import { makeAdminGetOnboardingUseCase } from "./application/use-cases/department/admin-get-onboarding.use-case.js";
@@ -250,6 +252,7 @@ app.register(async (app) => {
   );
 
   // Mount authenticated route handlers here
+  mountLogoutHandler(app, makeLogoutUseCase(sessionRepository));
   mountOperatorGetProfileHandler(
     app,
     makeOperatorGetProfileUseCase(profileRepository),

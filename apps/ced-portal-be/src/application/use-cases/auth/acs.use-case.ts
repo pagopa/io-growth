@@ -58,6 +58,7 @@ const resolveUserType = (
 
 const TokenPayloadSchema = z.object({
   family_name: z.string(),
+  fiscal_number: z.string(),
   name: z.string(),
   organization: z.object({
     fiscal_code: z.string(),
@@ -100,7 +101,7 @@ export const makeAcsUseCase =
       return err(new ValidationError(parsed.error.message));
     }
 
-    const { family_name, name, organization, uid } = parsed.data;
+    const { family_name, fiscal_number, name, organization, uid } = parsed.data;
 
     const revoked =
       await sessionRepository.existsRevocationByOperatorExternalId(
@@ -118,6 +119,7 @@ export const makeAcsUseCase =
 
     const sessionData: Session = {
       firstName: name,
+      fiscalNumber: fiscal_number,
       lastName: family_name,
       operatorExternalId: organization.id,
       operatorName: organization.name,

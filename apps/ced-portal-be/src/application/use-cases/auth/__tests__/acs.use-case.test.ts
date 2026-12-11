@@ -95,6 +95,7 @@ describe("makeAcsUseCase", () => {
     expect(sessionToken).toMatch(/^[a-f0-9]{64}$/);
     expect(session).toEqual({
       firstName: "Mario",
+      fiscalNumber: validPayload.fiscal_number,
       lastName: "Rossi",
       operatorExternalId: "internalID",
       operatorId: "01JVMK3N8XQZP5T6G2WYHAB4CH",
@@ -161,7 +162,11 @@ describe("makeAcsUseCase", () => {
     expect(session.operatorName).toBe("Organization legal name");
   });
 
-  it("should return a ValidationError when the token payload is invalid", async () => {
+  it.each([
+    ["missing required claims", { name: "Mario" }],
+    ["missing fiscal_number", { ...validPayload, fiscal_number: undefined }],
+    ["non-string fiscal_number", { ...validPayload, fiscal_number: 123 }],
+  ])("should return a ValidationError for %s", async (_, payload) => {
     const sessionRepository = createMockSessionRepository();
     const operatorRepository = createMockOperatorRepository();
     const useCase = makeAcsUseCase(
@@ -170,7 +175,7 @@ describe("makeAcsUseCase", () => {
       createMockTracingRepository(),
       mockConfig,
     );
-    const token = await makeToken({ name: "Mario" }); // missing required fields
+    const token = await makeToken(payload);
 
     const result = await useCase({ token });
 

@@ -5,7 +5,7 @@ export const toDocumentationType = (form: DocumentTypeFormState) => {
 
   if (form.province === 'yes') return 1;
 
-  if (form.province === 'other') {
+  if (form.province === 'no') {
     if (form.judgment === 'yes') return 2;
   }
 

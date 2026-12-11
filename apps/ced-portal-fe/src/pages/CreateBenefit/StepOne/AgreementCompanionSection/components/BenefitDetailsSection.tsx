@@ -21,6 +21,8 @@ import {
 import { useCallback, useMemo } from 'react';
 import { benefitTypeMap } from '../../../../../constants/formOptions/types';
 import { FieldWithIcon } from '../../AgreementDetailsSection/components/FieldWithIcon';
+import { isIntegerInput } from '../../../utils/benefitValue';
+import { useCheckRequiredField } from '../../AgreementDetailsSection/hooks/useCheckRequiredField';
 
 type BenefitDetailsSectionProps = {
   isSameAsOwner: boolean;
@@ -33,6 +35,16 @@ export const BenefitDetailsSection = ({
 }: BenefitDetailsSectionProps) => {
   const dispatch = useAppDispatch();
   const caregiverBenefit = useAppSelector(selectCaregiverBenefit);
+
+  const fixedPriceRequired = useCheckRequiredField({
+    value:
+      caregiverBenefit?.type ===
+      BenefitReducedFixedPriceType.reduced_fixed_price
+        ? caregiverBenefit.value
+        : undefined,
+    required: true,
+    attempted,
+  });
 
   const activeLanguage = useAppSelector(selectActiveFormLanguage);
   const copy = getAgreementCopy(activeLanguage);
@@ -154,27 +166,25 @@ export const BenefitDetailsSection = ({
         name={'companionFixedPrice'}
         path={'caregiverBenefit.value'}
         required
-        error={
-          !!attempted &&
-          caregiverBenefit?.type ===
-            BenefitReducedFixedPriceType.reduced_fixed_price &&
-          !caregiverBenefit.value
-        }
-        onChange={(event) =>
-          dispatch(
-            setBenefit({
-              which: 'caregiverBenefit',
-              value: {
-                type: BenefitReducedFixedPriceType.reduced_fixed_price,
-                value: Number(event.target.value),
-              },
-            }),
-          )
-        }
+        error={fixedPriceRequired.error}
+        onChange={(event) => {
+          if (isIntegerInput(event.target.value)) {
+            dispatch(
+              setBenefit({
+                which: 'caregiverBenefit',
+                value: {
+                  type: BenefitReducedFixedPriceType.reduced_fixed_price,
+                  value: Number(event.target.value),
+                },
+              }),
+            );
+          }
+        }}
       >
         <FieldWithIcon
           icon={<EuroRoundedIcon sx={{ fontSize: 18 }} />}
           label={copy.detailsForm.fixedPriceLabel}
+          errorMessage={fixedPriceRequired.helperText}
         />
       </CompanionFormField>
     </>

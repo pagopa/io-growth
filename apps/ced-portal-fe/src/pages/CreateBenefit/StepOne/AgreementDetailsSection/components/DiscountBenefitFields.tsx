@@ -19,6 +19,11 @@ import {
   BenefitDiscountType,
 } from '../../../../../generated/model';
 import { setBenefit } from '../../../../../features/opportunityCreation/opportunityCreationSlice';
+import {
+  isIntegerInput,
+  isPercentageDiscountOutOfRange,
+} from '../../../utils/benefitValue';
+import { useCheckRequiredField } from '../hooks/useCheckRequiredField';
 
 export const DiscountBenefitFields = ({
   attempted,
@@ -86,18 +91,30 @@ export const DiscountBenefitFields = ({
     [activeLanguage],
   );
 
+  const requiredField = useCheckRequiredField({
+    value: benefitDiscountValue,
+    required: true,
+    attempted,
+  });
+
   const isDiscountBenefit = benefit?.type === BenefitDiscountType.discount;
 
   if (!isDiscountBenefit) {
     return null;
   }
 
-  const benefitPercentageError =
-    benefitDiscountType === 'percentage' &&
-    !!benefitDiscountValue &&
-    benefitDiscountValue < 10;
+  const benefitPercentageError = isPercentageDiscountOutOfRange(
+    benefitDiscountType,
+    benefitDiscountValue,
+  );
 
-  const benefitValueMissing = !!attempted && !benefitDiscountValue;
+  const handleValueInputChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    if (isIntegerInput(event.target.value)) {
+      handleChange(Number(event.target.value));
+    }
+  };
 
   return (
     <Stack spacing={1.25}>
@@ -114,20 +131,20 @@ export const DiscountBenefitFields = ({
 
       <FieldWithIcon
         disabled={disabledNotLocalizedField}
-        onChange={(event) => handleChange(Number(event.target.value))}
+        onChange={handleValueInputChange}
         icon={discountIcon}
         label={
           copy.detailsForm.discountValueLabel[
             benefitDiscountType as BenefitDiscountDiscountType
           ]
         }
-        value={benefitDiscountValue || ''}
+        value={benefitDiscountValue}
         required
-        error={benefitPercentageError || benefitValueMissing}
+        error={benefitPercentageError || requiredField.error}
         errorMessage={
           benefitPercentageError
             ? copy.detailsForm.discountValueError
-            : undefined
+            : requiredField.helperText
         }
       />
     </Stack>

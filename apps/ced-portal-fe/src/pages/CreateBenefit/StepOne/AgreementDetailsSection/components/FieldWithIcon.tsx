@@ -1,4 +1,5 @@
-import { Box, Stack } from '@mui/material';
+import { useId } from 'react';
+import { Box, FormHelperText, Stack } from '@mui/material';
 import { AppTextField } from '../../../../../components';
 
 type FieldWithIconProps = {
@@ -22,34 +23,46 @@ export const FieldWithIcon = ({
   disabled,
   required,
 }: FieldWithIconProps) => {
+  const helperTextId = useId();
+  const helperText = error ? errorMessage : undefined;
+
   return (
-    <Stack direction="row" spacing={1} alignItems="stretch">
-      <Box
-        sx={{
-          width: 56,
-          height: 56,
-          border: '1px solid',
-          borderColor: 'divider',
-          borderRadius: 1,
-          display: 'grid',
-          placeItems: 'center',
-          color: 'text.secondary',
-          fontSize: 16,
-          flexShrink: 0,
-        }}
-      >
-        {icon}
-      </Box>
-      <AppTextField
-        label={label}
-        value={value}
-        error={error}
-        helperText={error ? errorMessage : undefined}
-        onChange={onChange}
-        fullWidth
-        disabled={disabled}
-        required={required}
-      />
-    </Stack>
+    <Box>
+      <Stack direction="row" spacing={1} alignItems="stretch">
+        <Box
+          sx={{
+            width: 56,
+            minHeight: 56,
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 1,
+            display: 'grid',
+            placeItems: 'center',
+            color: 'text.secondary',
+            fontSize: 16,
+            flexShrink: 0,
+          }}
+        >
+          {icon}
+        </Box>
+        <AppTextField
+          label={label}
+          value={value || ''}
+          error={error}
+          onChange={onChange}
+          fullWidth
+          disabled={disabled}
+          required={required}
+          inputProps={{
+            'aria-describedby': helperText ? helperTextId : undefined,
+          }}
+        />
+      </Stack>
+      {helperText && (
+        <FormHelperText id={helperTextId} error sx={{ ml: '78px' }}>
+          {helperText}
+        </FormHelperText>
+      )}
+    </Box>
   );
 };

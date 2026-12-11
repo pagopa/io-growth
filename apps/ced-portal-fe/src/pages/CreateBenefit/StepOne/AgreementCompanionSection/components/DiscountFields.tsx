@@ -1,13 +1,6 @@
 import EuroRoundedIcon from '@mui/icons-material/EuroRounded';
 import PercentRoundedIcon from '@mui/icons-material/PercentRounded';
-import {
-  Box,
-  FormControlLabel,
-  Radio,
-  RadioGroup,
-  Stack,
-  TextField,
-} from '@mui/material';
+import { FormControlLabel, Radio, RadioGroup, Stack } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '../../../../../hooks';
 import { useCallback, useMemo } from 'react';
 import { getAgreementCopy } from '../../../../../constants';
@@ -18,6 +11,12 @@ import {
 } from '../../../../../generated/model';
 import { selectActiveFormLanguage } from '../../../../../features/opportunityCreation/selectors';
 import { setBenefit } from '../../../../../features/opportunityCreation/opportunityCreationSlice';
+import {
+  isIntegerInput,
+  isPercentageDiscountOutOfRange,
+} from '../../../utils/benefitValue';
+import { useCheckRequiredField } from '../../AgreementDetailsSection/hooks/useCheckRequiredField';
+import { FieldWithIcon } from '../../AgreementDetailsSection/components/FieldWithIcon';
 
 type DiscountFieldsProps = {
   sameValues?: boolean;
@@ -44,6 +43,17 @@ export const DiscountFields = ({
   );
 
   const companionDiscountValue = useMemo(() => benefit?.value, [benefit]);
+  const valueOutOfRange = isPercentageDiscountOutOfRange(
+    companionDiscountValueType,
+    companionDiscountValue,
+  );
+  const discountValueError =
+    getAgreementCopy(activeLanguage).detailsForm.discountValueError;
+  const requiredField = useCheckRequiredField({
+    value: companionDiscountValue,
+    required: true,
+    attempted,
+  });
 
   const discountIcon = useMemo(
     () =>
@@ -108,30 +118,12 @@ export const DiscountFields = ({
           />
         </RadioGroup>
 
-        <Stack direction="row" spacing={1} alignItems="stretch">
-          <Box
-            sx={{
-              width: 56,
-              height: 56,
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 1,
-              display: 'grid',
-              placeItems: 'center',
-              color: 'text.secondary',
-              fontSize: 16,
-              flexShrink: 0,
-            }}
-          >
-            {discountIcon}
-          </Box>
-          <TextField
-            disabled
-            label={copy.discountValueLabel[companionDiscountValueType]}
-            value={companionDiscountValue}
-            fullWidth
-          />
-        </Stack>
+        <FieldWithIcon
+          icon={discountIcon}
+          disabled
+          label={copy.discountValueLabel[companionDiscountValueType]}
+          value={companionDiscountValue}
+        />
       </Stack>
     );
   }
@@ -162,33 +154,22 @@ export const DiscountFields = ({
         />
       </RadioGroup>
 
-      <Stack direction="row" spacing={1} alignItems="stretch">
-        <Box
-          sx={{
-            width: 56,
-            height: 56,
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 1,
-            display: 'grid',
-            placeItems: 'center',
-            color: 'text.secondary',
-            fontSize: 16,
-            flexShrink: 0,
-          }}
-        >
-          {discountIcon}
-        </Box>
-        <TextField
-          fullWidth
-          value={companionDiscountValue}
-          label={copy.discountValueLabel[companionDiscountValueType]}
-          required
-          error={!!attempted && !companionDiscountValue}
-          disabled={disabledNotLocalizedField}
-          onChange={(event) => handleChange(Number(event.target.value))}
-        />
-      </Stack>
+      <FieldWithIcon
+        icon={discountIcon}
+        value={companionDiscountValue}
+        label={copy.discountValueLabel[companionDiscountValueType]}
+        required
+        error={valueOutOfRange || requiredField.error}
+        errorMessage={
+          valueOutOfRange ? discountValueError : requiredField.helperText
+        }
+        disabled={disabledNotLocalizedField}
+        onChange={(event) => {
+          if (isIntegerInput(event.target.value)) {
+            handleChange(Number(event.target.value));
+          }
+        }}
+      />
     </Stack>
   );
 };

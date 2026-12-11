@@ -32,6 +32,8 @@ import {
 import { FieldWithIcon } from './components/FieldWithIcon';
 import { benefitTypeMap } from '../../../../constants/formOptions/types';
 import { useGetOpportunityCategoriesQuery } from '../../../../features/opportunities/api';
+import { isIntegerInput } from '../../utils/benefitValue';
+import { useCheckRequiredField } from './hooks/useCheckRequiredField';
 
 export function AgreementDetailsSection({
   attempted,
@@ -47,6 +49,15 @@ export function AgreementDetailsSection({
   const copy = getAgreementCopy(activeLanguage);
 
   const benefitType = useAppSelector(selectBeneficiaryBenefit);
+
+  const fixedPriceRequired = useCheckRequiredField({
+    value:
+      benefitType?.type === BenefitReducedFixedPriceType.reduced_fixed_price
+        ? benefitType.value
+        : undefined,
+    required: true,
+    attempted,
+  });
 
   const categoriesOptions = useMemo(
     () =>
@@ -186,22 +197,20 @@ export function AgreementDetailsSection({
             name={'fixedPrice'}
             path={'beneficiaryBenefit.value'}
             required
-            error={
-              attempted &&
-              benefitType?.type ===
-                BenefitReducedFixedPriceType.reduced_fixed_price &&
-              !benefitType.value
-            }
-            onChange={(event) =>
-              handleFieldChange('beneficiaryBenefit', {
-                type: BenefitReducedFixedPriceType.reduced_fixed_price,
-                value: Number(event.target.value),
-              })
-            }
+            error={fixedPriceRequired.error}
+            onChange={(event) => {
+              if (isIntegerInput(event.target.value)) {
+                handleFieldChange('beneficiaryBenefit', {
+                  type: BenefitReducedFixedPriceType.reduced_fixed_price,
+                  value: Number(event.target.value),
+                });
+              }
+            }}
           >
             <FieldWithIcon
               icon={<EuroRoundedIcon sx={{ fontSize: 18 }} />}
               label={copy.detailsForm.fixedPriceLabel}
+              errorMessage={fixedPriceRequired.helperText}
             />
           </DetailFormField>
 

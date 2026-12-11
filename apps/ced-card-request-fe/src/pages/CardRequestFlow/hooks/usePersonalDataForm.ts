@@ -127,7 +127,9 @@ export const usePersonalDataForm = () => {
         const nextErrors: Partial<Record<keyof PermitParts, string>> = {};
         for (const { key } of PERMIT_FIELDS) {
           if (!parts[key].trim()) nextErrors[key] = 'Campo obbligatorio';
-          else if (!iso) nextErrors[key] = 'Formato non valido';
+          else if (!iso && Object.values(parts).every((part) => part.trim())) {
+            nextErrors[key] = 'Formato non valido';
+          }
         }
         setPermitErrors(nextErrors);
         if (Object.keys(nextErrors).length > 0) return false;

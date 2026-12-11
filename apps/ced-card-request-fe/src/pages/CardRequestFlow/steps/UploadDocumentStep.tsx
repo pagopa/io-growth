@@ -132,7 +132,7 @@ export const DocumentTypeStep = forwardRef<StepRef>(
         title:
           "L'invalidità ti è stata riconosciuta con una sentenza o altro provvedimento giudiziario?",
         options: yesNo,
-        visible: form.province === 'other',
+        visible: form.province === 'yes',
       },
       {
         field: 'inps',

@@ -11,6 +11,9 @@ export const PHOTO_HELP_URL =
 export const ELIGIBILITY_HELP_URL =
   'https://assistenza.ioapp.it/hc/it/articles/51869064079249-Chi-pu%C3%B2-richiedere-la-Carta-Europea-della-Disabilit%C3%A0';
 
+export const CARD_REQUEST_SURVEY_URL =
+  'https://pagopa.qualtrics.com/jfe/form/SV_2sMuPORrMaxfq1E';
+
 // Institutional websites
 export const CED_INFORMATION_URL =
   'https://www.disabilita.governo.it/it/carta-europea-disabilita-ced/';

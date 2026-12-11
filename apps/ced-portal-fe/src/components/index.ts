@@ -5,6 +5,7 @@ export * from './DataTable';
 export * from './DatePicker';
 export * from './FiltersBar';
 export * from './Modal';
+export * from './OneTrustNotice';
 export * from './PageTabs';
 export * from './RadioList';
 export * from './ResultsPagination';

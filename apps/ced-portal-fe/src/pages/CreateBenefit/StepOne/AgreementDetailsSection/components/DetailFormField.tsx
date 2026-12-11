@@ -33,7 +33,7 @@ export const DetailFormField = ({
   const finalValue = value ?? '';
 
   const { error, helperText: errorHelperText } = useCheckRequiredField({
-    value: String(finalValue),
+    value: typeof finalValue === 'boolean' ? String(finalValue) : finalValue,
     required,
     attempted,
   });

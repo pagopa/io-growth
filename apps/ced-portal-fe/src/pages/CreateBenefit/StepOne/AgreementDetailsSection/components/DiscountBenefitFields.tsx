@@ -19,8 +19,15 @@ import {
   BenefitDiscountType,
 } from '../../../../../generated/model';
 import { setBenefit } from '../../../../../features/opportunityCreation/opportunityCreationSlice';
+import {
+  isIntegerInput,
+  isPercentageDiscountOutOfRange,
+} from '../../../utils/benefitValue';
+import { useCheckRequiredField } from '../hooks/useCheckRequiredField';
 
-export const DiscountBenefitFields = () => {
+export const DiscountBenefitFields = ({
+  attempted,
+}: Readonly<{ attempted?: boolean }>) => {
   const dispatch = useAppDispatch();
   const activeLanguage = useAppSelector(selectActiveFormLanguage);
   const disabledNotLocalizedField = activeLanguage !== 'it';
@@ -84,16 +91,30 @@ export const DiscountBenefitFields = () => {
     [activeLanguage],
   );
 
+  const requiredField = useCheckRequiredField({
+    value: benefitDiscountValue,
+    required: true,
+    attempted,
+  });
+
   const isDiscountBenefit = benefit?.type === BenefitDiscountType.discount;
 
   if (!isDiscountBenefit) {
     return null;
   }
 
-  const benefitPercentageError =
-    benefitDiscountType === 'percentage' &&
-    !!benefitDiscountValue &&
-    benefitDiscountValue < 10;
+  const benefitPercentageError = isPercentageDiscountOutOfRange(
+    benefitDiscountType,
+    benefitDiscountValue,
+  );
+
+  const handleValueInputChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    if (isIntegerInput(event.target.value)) {
+      handleChange(Number(event.target.value));
+    }
+  };
 
   return (
     <Stack spacing={1.25}>
@@ -110,16 +131,21 @@ export const DiscountBenefitFields = () => {
 
       <FieldWithIcon
         disabled={disabledNotLocalizedField}
-        onChange={(event) => handleChange(Number(event.target.value))}
+        onChange={handleValueInputChange}
         icon={discountIcon}
         label={
           copy.detailsForm.discountValueLabel[
             benefitDiscountType as BenefitDiscountDiscountType
           ]
         }
-        value={benefitDiscountValue || ''}
-        error={benefitPercentageError}
-        errorMessage={copy.detailsForm.discountValueError}
+        value={benefitDiscountValue}
+        required
+        error={benefitPercentageError || requiredField.error}
+        errorMessage={
+          benefitPercentageError
+            ? copy.detailsForm.discountValueError
+            : requiredField.helperText
+        }
       />
     </Stack>
   );

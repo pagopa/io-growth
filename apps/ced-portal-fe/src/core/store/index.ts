@@ -1,6 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { baseApi } from '../api/baseApi';
 import { authReducer } from '../auth/authSlice';
+import { sessionExpiryMiddleware } from '../auth/sessionExpiryMiddleware';
 import type { AuthState } from '../auth/types';
 import { locationReducer } from '../../features/location/locationSlice';
 import { websiteReducer } from '../../features/website/websiteSlice';
@@ -45,7 +46,7 @@ export const store = configureStore({
     [baseApi.reducerPath]: baseApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(baseApi.middleware),
+    getDefaultMiddleware().concat(baseApi.middleware, sessionExpiryMiddleware),
 });
 
 store.subscribe(() => {

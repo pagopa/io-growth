@@ -1,16 +1,23 @@
 import { HeaderAccount } from '@pagopa/mui-italia';
 import { Settings, LogoutRounded } from '@mui/icons-material';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { accountRootLink } from './constants';
+import { APP_ROUTES } from '../../app/routeConfig';
 import { useAppSelector } from '../../hooks';
 import { selectUser, selectUserType } from '../../core/auth/authSelectors';
+import { useLogout } from '../../features/session/hooks';
 import { AssistanceModal } from '../AssistanceModal';
+import { LogoutModal } from '../LogoutModal';
 
 export const TopUtilityBar = () => {
+  const navigate = useNavigate();
   const user = useAppSelector(selectUser);
   const role = useAppSelector(selectUserType);
   const isAdmin = role === 'admin' || role === 'test_admin';
   const [isAssistanceOpen, setIsAssistanceOpen] = useState(false);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+  const logout = useLogout(() => setIsLogoutOpen(false));
 
   return (
     <>
@@ -28,18 +35,14 @@ export const TopUtilityBar = () => {
         userActions={[
           {
             id: 'profile',
-            label: 'Profilo',
-            onClick: () => {
-              console.log('Clicked/Tapped on Profile');
-            },
+            label: 'I tuoi dati',
+            onClick: () => navigate(APP_ROUTES.USER_DATA),
             icon: <Settings fontSize="small" color="inherit" />,
           },
           {
             id: 'logout',
             label: 'Esci',
-            onClick: () => {
-              console.log('User logged out');
-            },
+            onClick: () => setIsLogoutOpen(true),
             icon: <LogoutRounded fontSize="small" color="inherit" />,
           },
         ]}
@@ -48,6 +51,11 @@ export const TopUtilityBar = () => {
         open={isAssistanceOpen}
         isAdmin={isAdmin}
         onClose={() => setIsAssistanceOpen(false)}
+      />
+      <LogoutModal
+        open={isLogoutOpen}
+        onClose={() => setIsLogoutOpen(false)}
+        onConfirm={logout}
       />
     </>
   );

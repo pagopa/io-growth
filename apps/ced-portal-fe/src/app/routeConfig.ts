@@ -25,6 +25,7 @@ export const APP_ROUTES = {
   ACS: '/acs',
   AUTHORIZE: '/authorize',
   UNAUTHORIZED: '/unauthorized',
+  USER_DATA: '/i-tuoi-dati',
   PRIVACY_POLICY: '/informativa-privacy',
   TERMS_OF_SERVICE: '/termini-di-servizio',
   NOT_FOUND: '*',
@@ -53,5 +54,6 @@ export const EntityDetailPage = lazy(() => import('../pages/EntityDetail'));
 export const LocationsPage = lazy(() => import('../pages/Locations'));
 export const LocationDetailPage = lazy(() => import('../pages/LocationDetail'));
 export const CreateLocationPage = lazy(() => import('../pages/CreateLocation'));
+export const UserDataPage = lazy(() => import('../pages/UserData'));
 export const PrivacyPolicyPage = lazy(() => import('../pages/PrivacyPolicy'));
 export const TermsOfServicePage = lazy(() => import('../pages/TermsOfService'));

@@ -1,9 +1,10 @@
 import { useGetSession } from '../../hooks';
+import { PageLoader } from '../../components/PageLoader';
 
 const Authorize = () => {
   useGetSession();
 
-  return <div style={{ padding: 24 }}>Loading...</div>;
+  return <PageLoader />;
 };
 
 export default Authorize;

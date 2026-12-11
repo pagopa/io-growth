@@ -19,10 +19,10 @@ export function DraftChoice({
       description="Continua per riprendere da dove hai lasciato, oppure inizia una nuova richiesta."
     >
       <Button variant="contained" onClick={onResume}>
-        Sì, continua richiesta
+        Continua
       </Button>
       <Button variant="text" onClick={onNew}>
-        No, inizia nuova richiesta
+        Inizia nuova richiesta
       </Button>
     </FlowNotice>
   );

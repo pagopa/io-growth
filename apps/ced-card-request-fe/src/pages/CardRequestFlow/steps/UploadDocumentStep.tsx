@@ -9,20 +9,20 @@ import { StepCard } from '../StepCard';
 import type { StepRef } from '../types';
 
 type YesNo = 'yes' | 'no' | null;
-type Province = 'trento' | 'bolzano' | 'aosta' | 'other' | null;
 
 type FormState = {
   hasDoc: YesNo;
-  province: Province;
+  province: YesNo;
   judgment: YesNo;
   inps: YesNo;
 };
 
 const provinces: RadioListOption[] = [
-  { label: 'In Provincia di Trento', value: 'trento' },
-  { label: 'In Provincia di Bolzano', value: 'bolzano' },
-  { label: 'In Provincia di Aosta', value: 'aosta' },
-  { label: "In un'altra provincia", value: 'other' },
+  {
+    label: 'Sì (Provincia di Trento, Provincia di Bolzano, Valle d’Aosta)',
+    value: 'yes',
+  },
+  { label: 'No', value: 'no' },
 ];
 
 const yesNo: RadioListOption[] = [
@@ -115,15 +115,15 @@ export const DocumentTypeStep = forwardRef<StepRef>(
       {
         field: 'hasDoc',
         title:
-          "Hai un documento che attesta l'invalidità (verbale, sentenza, altro provvedimento giudiziario)?",
+          "Hai un documento che attesta l'invalidità rilasciato in Italia (verbale, sentenza, altro provvedimento)?",
         subtitle:
-          'Questa informazione ci serve per capire se puoi ottenere la carta senza dover inviare documenti aggiuntivi.',
+          'Ci serve per capire se puoi inviare la richiesta senza caricare documenti.',
         options: yesNo,
         visible: true,
       },
       {
         field: 'province',
-        title: 'Dove ti è stato rilasciato?',
+        title: 'Ti è stato rilasciato in una provincia o regione autonoma?',
         options: provinces,
         visible: form.hasDoc === 'yes',
       },

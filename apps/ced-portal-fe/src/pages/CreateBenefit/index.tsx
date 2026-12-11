@@ -83,8 +83,6 @@ export default function CreateBenefitPage() {
 
   const sourceOpportunityId = location.state?.sourceOpportunityId ?? null;
 
-  // New opportunity: drop places left over from a previous flow.
-  // When editing, useHydrateFromSourceOpportunity sets them instead.
   useEffect(() => {
     if (!sourceOpportunityId) {
       dispatch(resetPlaces());

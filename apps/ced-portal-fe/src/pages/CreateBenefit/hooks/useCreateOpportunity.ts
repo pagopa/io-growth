@@ -1,7 +1,10 @@
 import { useAppSelector } from '../../../hooks';
 import { selectOpportunityForm } from '../../../features/opportunityCreation/selectors';
 import { OpportunityCreationForm } from '../../../features/opportunityCreation/opportunityCreationSlice';
-import { OpportunityCreateRequest } from '../../../generated/model';
+import {
+  BenefitRequest,
+  OpportunityCreateRequest,
+} from '../../../generated/model';
 import type { OpportunityUpdatePayload } from '../../../features/opportunities/types';
 import {
   useCreateOpportunityMutation,
@@ -77,6 +80,11 @@ const getSaveErrorMessage = ({
     : "Errore durante la creazione dell'opportunità";
 };
 
+const trimOtherDescription = (benefit: BenefitRequest): BenefitRequest =>
+  benefit.type === 'other'
+    ? { ...benefit, description: benefit.description.trim() }
+    : benefit;
+
 export const useCreateOpportunity = () => {
   const [createOpportunity, { isLoading }] = useCreateOpportunityMutation();
   const [updateOpportunity, { isLoading: isUpdating }] =
@@ -105,7 +113,7 @@ export const useCreateOpportunity = () => {
       ).reduce<OpportunityCreateRequest['localizedMetadata']>(
         (acc, [language, record]) => {
           const entries = typedObjectEntries(record).filter(
-            ([, value]) => value !== '',
+            ([, value]) => value.trim() !== '',
           );
 
           return [
@@ -113,7 +121,7 @@ export const useCreateOpportunity = () => {
             ...entries.map(([key, value]) => ({
               key,
               language,
-              value,
+              value: value.trim(),
             })),
           ];
         },
@@ -133,6 +141,12 @@ export const useCreateOpportunity = () => {
         const payload: OpportunityCreateRequest = {
           ...opportunity,
           url: normalizedUrl,
+          beneficiaryBenefit: trimOtherDescription(
+            opportunity.beneficiaryBenefit,
+          ),
+          caregiverBenefit:
+            opportunity.caregiverBenefit &&
+            trimOtherDescription(opportunity.caregiverBenefit),
           nationalTerritory,
           placeIds,
           localizedMetadata,

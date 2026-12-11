@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Box, FormHelperText, Stack } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { AppTextField } from '../../../../../components';
 
 type FieldWithIconProps = {
@@ -59,9 +59,12 @@ export const FieldWithIcon = ({
         />
       </Stack>
       {helperText && (
-        <FormHelperText id={helperTextId} error sx={{ ml: '78px' }}>
+        <Typography
+          id={helperTextId}
+          sx={{ mt: 0.5, ml: '64px', fontSize: 12, color: 'text.secondary' }}
+        >
           {helperText}
-        </FormHelperText>
+        </Typography>
       )}
     </Box>
   );

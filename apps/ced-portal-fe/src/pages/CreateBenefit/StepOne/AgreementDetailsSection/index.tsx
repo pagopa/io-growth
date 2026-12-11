@@ -223,11 +223,7 @@ export function AgreementDetailsSection({
             disabled={disabledNotLocalizedField}
             path={'beneficiaryBenefit.description'}
             required
-            error={
-              attempted &&
-              benefitType?.type === BenefitOtherType.other &&
-              !benefitType.description
-            }
+            attempted={attempted}
             onChange={(event) =>
               handleFieldChange('beneficiaryBenefit', {
                 type: BenefitOtherType.other,

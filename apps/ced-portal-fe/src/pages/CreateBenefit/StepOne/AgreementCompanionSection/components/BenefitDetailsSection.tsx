@@ -136,11 +136,7 @@ export const BenefitDetailsSection = ({
         name={'companionOtherBenefitTypeDescription'}
         path="caregiverBenefit.description"
         required
-        error={
-          !!attempted &&
-          caregiverBenefit?.type === 'other' &&
-          !caregiverBenefit.description
-        }
+        attempted={attempted}
         onChange={(event) =>
           dispatch(
             setBenefit({

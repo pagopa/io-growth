@@ -48,7 +48,7 @@ export const useGetFirstStepValidation = () => {
       case 'reduced_fixed_price':
         return !!benefit.value;
       case 'other':
-        return !!benefit.description;
+        return !!benefit.description?.trim();
       case 'free':
       case 'priority':
         return true;

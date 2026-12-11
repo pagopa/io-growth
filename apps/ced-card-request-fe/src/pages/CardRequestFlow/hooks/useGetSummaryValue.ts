@@ -64,7 +64,10 @@ export const useGetSummaryValue = () => {
     { label: 'CAP', value: capRec },
     { label: 'Comune', value: descrizioneComuneRec },
     { label: 'Provincia', value: siglaProvinciaRec },
-    { label: 'Nome sul citofono', value: pressoDenominazione ?? '' },
+    {
+      label: 'Nome sul citofono',
+      value: pressoDenominazione?.trim() || `${nome} ${cognome}`,
+    },
     { label: 'Altri dettagli', value: datiAggiuntiviRec ?? '' },
   ];
 

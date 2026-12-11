@@ -20,6 +20,8 @@ describe('permitExpiration', () => {
     expect(
       permitIsoFromParts({ day: '31', month: '2', year: '2037' }),
     ).toBeNull();
-    expect(permitIsoFromParts({ day: '', month: '12', year: '2037' })).toBeNull();
+    expect(
+      permitIsoFromParts({ day: '', month: '12', year: '2037' }),
+    ).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { TheaterComedyOutlined } from '@mui/icons-material';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
-import { Box, Button, Divider, Link, Stack, useTheme } from '@mui/material';
+import { Box, Divider, Link, Stack, useTheme } from '@mui/material';
 import { Body, VSpacer } from '@pagopa/io-core-ui';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import {
@@ -77,13 +77,6 @@ export default function OpportunityDetailPage() {
     'CED_PAGE_DETAIL_ERROR',
     !!(isError || (!data && !isLoading)),
   );
-
-  const handleGoToITWClick = useCallback(() => {
-    trackBrowserEvent('CED_GO_TO_ITW_CREDENTIAL', {
-      opportunity_name: data?.name ?? '',
-    });
-    window.location.replace('ioit://wallet');
-  }, [data?.name]);
 
   const handleEntityClick = useCallback(
     (opportunity: OpportunityDetail) => {
@@ -315,30 +308,6 @@ export default function OpportunityDetailPage() {
               />
             </Box>
           </Stack>
-
-          <Box
-            sx={{
-              px: 2,
-              pb: 'calc(12px + env(safe-area-inset-bottom, 0px))',
-            }}
-          >
-            <Button
-              fullWidth
-              onClick={handleGoToITWClick}
-              variant="contained"
-              size="large"
-              sx={{
-                bgcolor: theme.palette.common.primaryButton,
-                color: 'white',
-                fontWeight: 600,
-                borderRadius: '10px',
-                fontSize: 16,
-                textTransform: 'none',
-              }}
-            >
-              Vai alla tua Carta
-            </Button>
-          </Box>
         </Box>
       )}
     </QueryGuard>

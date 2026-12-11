@@ -1,6 +1,7 @@
 import { Check } from '@mui/icons-material';
 import { Button } from '@mui/material';
 import { FlowNotice } from '../../components/FlowNotice';
+import { useTrackLandedInPage } from '../../mixpanel/useTrackLandedInPage';
 
 export function DraftChoice({
   onResume,
@@ -9,6 +10,8 @@ export function DraftChoice({
   onResume: () => void;
   onNew: () => void;
 }) {
+  useTrackLandedInPage('CED_REQUEST_DRAFT');
+
   return (
     <FlowNotice
       icon={Check}

@@ -28,6 +28,19 @@ const DiscoverySection = () => {
     navigate(APP_ROUTES.OPPORTUNITIES_LIST);
   };
 
+  const handleItemClick = (item: (typeof discoveryItems)[number]) => {
+    trackBrowserEvent('CED_OPPORTUNITY_SELECTED', {
+      event_type: 'tap',
+      opportunity_name: item.title,
+      organization_name: item.operatorName,
+      organization_fiscal_code: item.operatorFiscalCode,
+      location_name: '',
+    });
+    navigate(toOpportunityDetailRoute(item.id), {
+      state: { source: 'home' },
+    });
+  };
+
   const renderList = () => {
     if (isError) {
       return (
@@ -55,11 +68,7 @@ const DiscoverySection = () => {
         key={item.id}
         sx={{ backgroundColor: theme.palette.background.paper }}
         divider={index < list.length - 1}
-        onClick={() =>
-          navigate(toOpportunityDetailRoute(item.id), {
-            state: { source: 'home' },
-          })
-        }
+        onClick={() => handleItemClick(item)}
       />
     ));
   };

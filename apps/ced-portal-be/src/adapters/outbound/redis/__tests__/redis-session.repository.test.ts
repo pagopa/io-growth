@@ -1,6 +1,6 @@
 import type { RedisCommands } from "@pagopa/io-core-adapter-redis";
 
-import { ok } from "neverthrow";
+import { err, ok } from "neverthrow";
 import { describe, expect, it, vi } from "vitest";
 
 import { SESSION_TTL_SECONDS } from "../../../../domain/entities/session.js";
@@ -35,5 +35,35 @@ describe("createRedisSessionRepository — revocation tombstone TTL", () => {
     expect(key).toBe(`revoked-operator:${OPERATOR_EXTERNAL_ID}`);
     expect(value).toBe("true");
     expect(ttlSeconds).toBeGreaterThanOrEqual(SESSION_TTL_SECONDS);
+  });
+});
+
+describe("createRedisSessionRepository — deleteSession", () => {
+  it("should delete the session key for the given token", async () => {
+    const client = createMockRedisClient();
+    const repository = createRedisSessionRepository(client);
+
+    const result = await repository.deleteSession("token-123");
+
+    expect(result).toEqual(ok(undefined));
+    expect(client.del).toHaveBeenCalledWith("session:token-123");
+  });
+
+  it("should not expose the session token when deletion fails", async () => {
+    const client = createMockRedisClient({
+      del: vi.fn().mockRejectedValue(new Error("Redis unavailable")),
+    });
+    const repository = createRedisSessionRepository(client);
+
+    const result = await repository.deleteSession("sensitive-token");
+
+    expect(result).toEqual(
+      err(
+        expect.objectContaining({
+          kind: "GenericError",
+          message: expect.not.stringContaining("sensitive-token"),
+        }),
+      ),
+    );
   });
 });

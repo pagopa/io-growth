@@ -45,6 +45,7 @@ const config = {
 
 const sessionOf = (userType: UserType): Session => ({
   firstName: "Mario",
+  fiscalNumber: "GDNNWA12H81Y874F",
   lastName: "Rossi",
   operatorExternalId: "org-ext-1",
   operatorName: "Ente Demo",

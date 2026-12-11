@@ -35,6 +35,8 @@ export const createMockSessionRepository = (
     vi.fn().mockResolvedValue(ok(undefined)),
   createSession:
     overrides.createSession ?? vi.fn().mockResolvedValue(ok(undefined)),
+  deleteSession:
+    overrides.deleteSession ?? vi.fn().mockResolvedValue(ok(undefined)),
   // Default to "not revoked": the revocation tombstone is the exception, and
   // every pre-existing test assumes an operator that can still authenticate.
   existsRevocationByOperatorExternalId:

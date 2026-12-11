@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { hasStatus } from '../../core/api/baseApi';
-import { setCredentials } from '../../core/auth/authSlice';
+import { clearSession, setCredentials } from '../../core/auth/authSlice';
 import { useToast } from '../../contexts';
 import { useAppDispatch } from '../../hooks/store';
 import { useLazyGetSessionQuery, useLogoutMutation } from './api';
@@ -38,6 +38,7 @@ export function useAuthorize() {
 }
 
 export function useLogout(onError: () => void) {
+  const dispatch = useAppDispatch();
   const [logout] = useLogoutMutation();
   const { showToast } = useToast();
 
@@ -50,6 +51,7 @@ export function useLogout(onError: () => void) {
       return;
     }
 
+    dispatch(clearSession());
     window.location.replace(SELFCARE_LOGOUT_URL);
   };
 }

@@ -113,10 +113,12 @@ export const usePersonalDataForm = () => {
         value: parts[key],
         error: permitErrors[key],
         onChange: (raw: string) => {
-          saveParts({ ...parts, [key]: raw.replace(/\D/g, '') });
-          setPermitErrors((prev) =>
-            prev[key] ? { ...prev, [key]: undefined } : prev,
-          );
+          const next = { ...parts, [key]: raw.replace(/\D/g, '') };
+          saveParts(next);
+          setPermitErrors((prev) => {
+            if (permitIsoFromParts(next)) return {};
+            return prev[key] ? { ...prev, [key]: undefined } : prev;
+          });
         },
       })),
       validate: () => {

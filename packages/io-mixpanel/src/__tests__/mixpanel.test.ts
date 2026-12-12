@@ -21,7 +21,7 @@ describe('analytics geolocation', () => {
     vi.unstubAllGlobals();
   });
 
-  it('disables IP geolocation even with legacy configuration, preserving identification and tracking', () => {
+  it('disables IP geolocation for events and profiles, preserving identification and tracking', () => {
     const config = {
       deviceId: 'test-device',
       ANALYTICS_ENABLE: true,
@@ -37,7 +37,10 @@ describe('analytics geolocation', () => {
 
     expect(mixpanel.init).toHaveBeenCalledWith(
       'test-token',
-      expect.objectContaining({ ip: false }),
+      expect.objectContaining({
+        api_extra_query_params: { ip: 0 },
+        ip: false,
+      }),
     );
     expect(mixpanel.identify).toHaveBeenCalledWith('test-device');
     expect(mixpanel.track).toHaveBeenCalledWith(

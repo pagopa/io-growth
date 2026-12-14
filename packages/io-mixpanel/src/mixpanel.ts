@@ -1,4 +1,4 @@
-import mixpanel, { Persistence } from 'mixpanel-browser';
+import mixpanel, { type Config, type Persistence } from 'mixpanel-browser';
 
 import { isEnvConfigEnabled } from './utils';
 
@@ -9,6 +9,10 @@ type CONFIG = {
   ANALYTICS_API_HOST: string;
   ANALYTICS_PERSISTENCE: string;
   ANALYTICS_DEBUG: string;
+};
+
+type MixpanelConfigWithDisabledGeolocation = Partial<Config> & {
+  api_extra_query_params: { ip: 0 };
 };
 
 type EventCategory = 'KO' | 'UX' | 'TECH';
@@ -42,8 +46,9 @@ export const initAnalytics = (
   }
 
   if (!(window as WindowMPValues).initMixPanel) {
-    mixpanel.init(ANALYTICS_TOKEN, {
+    const mixpanelConfig: MixpanelConfigWithDisabledGeolocation = {
       api_host: ANALYTICS_API_HOST,
+      api_extra_query_params: { ip: 0 },
       cookie_domain: '.ioapp.it', // change this value with your dev domain
       cookie_expiration: 0,
       debug: isEnvConfigEnabled(ANALYTICS_DEBUG),
@@ -51,7 +56,9 @@ export const initAnalytics = (
       ip: false,
       persistence: ANALYTICS_PERSISTENCE as Persistence,
       secure_cookie: true, // change this value as false if you run in local .env
-    });
+    };
+
+    mixpanel.init(ANALYTICS_TOKEN, mixpanelConfig);
 
     (window as WindowMPValues).initMixPanel = true;
   }

@@ -79,7 +79,16 @@ export function AppRoutes() {
         </Route>
         <Route path={APP_ROUTES.ACS} element={<AcsPage />} />
         <Route path={APP_ROUTES.AUTHORIZE} element={<AuthorizePage />} />
-        <Route path={APP_ROUTES.UNAUTHORIZED} element={<UnauthorizedPage />} />
+        <Route
+          element={
+            <PublicLayout bgcolor="background.default" showFooterLinks />
+          }
+        >
+          <Route
+            path={APP_ROUTES.UNAUTHORIZED}
+            element={<UnauthorizedPage />}
+          />
+        </Route>
         <Route element={<PublicLayout />}>
           <Route
             path={APP_ROUTES.PRIVACY_POLICY}

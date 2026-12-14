@@ -1,16 +1,6 @@
 // @vitest-environment jsdom
-import { LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFnsV3';
 import { configureStore } from '@reduxjs/toolkit';
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
-import { it as italian } from 'date-fns/locale';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { Provider } from 'react-redux';
 import { expect, it } from 'vitest';
@@ -26,16 +16,11 @@ it('requires a confirmed permit expiry only for non-EU applicants', async () => 
   const store = configureStore({
     reducer: { request: requestFormReducer, status: statusReducer },
   });
-  store.dispatch(setForm({ nome: 'Ada', cognome: 'Rossi' }));
+  store.dispatch(setForm({ nome: 'Ada', cognome: 'Rossi', idCittadinanza: 3 }));
   const step = createRef<StepRef>();
   render(
     <Provider store={store}>
-      <LocalizationProvider
-        dateAdapter={AdapterDateFns}
-        adapterLocale={italian}
-      >
-        <ApplicantDataStep ref={step} />
-      </LocalizationProvider>
+      <ApplicantDataStep ref={step} />
     </Provider>,
   );
 
@@ -48,35 +33,30 @@ it('requires a confirmed permit expiry only for non-EU applicants', async () => 
       expect(await step.current?.validate()).toBe(expected);
     });
   };
-  const waitForClose = () =>
-    waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-
-  chooseCitizenship('Paesi extracomunitari');
-  const calendar = within(await screen.findByRole('dialog'));
-  expect(
-    calendar.getByRole('button', { name: 'Mese successivo' }),
-  ).toBeTruthy();
-  fireEvent.click(calendar.getByRole('button', { name: 'Annulla' }));
-  await waitForClose();
+  expect(screen.getByLabelText(/Giorno/)).toBeTruthy();
+  expect(store.getState().request.idCittadinanza).toBe(3);
+  expect(screen.getByLabelText(/Mese/)).toBeTruthy();
+  expect(screen.getByLabelText(/Anno/)).toBeTruthy();
   await validate(false);
-  expect(screen.getByText('Campo obbligatorio')).toBeTruthy();
+  expect(screen.getAllByText('Campo obbligatorio')).toHaveLength(3);
 
-  fireEvent.click(screen.getByLabelText(/Scadenza del permesso di soggiorno/));
-  const reopened = within(await screen.findByRole('dialog'));
-  fireEvent.click(reopened.getByRole('gridcell', { name: '15' }));
-  fireEvent.click(reopened.getByRole('button', { name: 'Conferma' }));
-  await waitForClose();
+  fireEvent.change(screen.getByLabelText(/Giorno/), {
+    target: { value: '31' },
+  });
+  fireEvent.change(screen.getByLabelText(/Mese/), {
+    target: { value: '01' },
+  });
+  fireEvent.change(screen.getByLabelText(/Anno/), {
+    target: { value: '2029' },
+  });
   await validate(true);
   expect(store.getState().request.dataScadenzaPermessoSoggiorno).toMatch(
-    /-15T00:00:00\.000Z$/,
+    /^2029-01-31T00:00:00\.000Z$/,
   );
 
   chooseCitizenship('Italiana');
-  expect(
-    screen.queryByLabelText(/Scadenza del permesso di soggiorno/),
-  ).toBeNull();
+  expect(screen.queryByLabelText(/Giorno/)).toBeNull();
   await validate(true);
   chooseCitizenship('Paesi extracomunitari');
-  expect(await screen.findByRole('dialog')).toBeTruthy();
   await validate(false);
 });

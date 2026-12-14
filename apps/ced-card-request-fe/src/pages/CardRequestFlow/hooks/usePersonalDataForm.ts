@@ -20,8 +20,6 @@ type PersonalDataFormType = {
   rules?: ValidationRules;
 };
 
-export const NON_EU_CITIZENSHIP = 3;
-
 const cittadinanzaOptions = [
   { label: 'Italiana', value: '0' },
   { label: 'Altro Paese UE', value: '2' },
@@ -74,7 +72,6 @@ export const usePersonalDataForm = () => {
   const [permitErrors, setPermitErrors] = useState<
     Partial<Record<keyof PermitParts, string>>
   >({});
-
   const visible = citizenship === NON_EU_CITIZENSHIP;
 
   const saveParts = (next: PermitParts) => {

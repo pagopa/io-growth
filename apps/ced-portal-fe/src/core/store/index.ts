@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { baseApi } from '../api/baseApi';
-import { authReducer } from '../auth/authSlice';
+import { authReducer, clearSession, setCredentials } from '../auth/authSlice';
 import { sessionExpiryMiddleware } from '../auth/sessionExpiryMiddleware';
 import type { AuthState } from '../auth/types';
 import { locationReducer } from '../../features/location/locationSlice';
@@ -62,6 +62,19 @@ store.subscribe(() => {
 
   window.localStorage.removeItem(AUTH_STORAGE_KEY);
 });
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === AUTH_STORAGE_KEY) {
+      const authState = loadPersistedAuthState();
+      if (authState) {
+        store.dispatch(setCredentials(authState));
+      } else {
+        store.dispatch(clearSession());
+      }
+    }
+  });
+}
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

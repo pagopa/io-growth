@@ -100,7 +100,7 @@ function RadioCard({
           itemSx={itemSx}
         />
         {error && (
-          <Box id={errorId}>
+          <Box id={errorId} tabIndex={-1}>
             <ErrorBody>{error}</ErrorBody>
           </Box>
         )}

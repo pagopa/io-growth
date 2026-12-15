@@ -125,8 +125,9 @@ export const usePersonalDataForm = () => {
         const iso = permitIsoFromParts(parts);
         const nextErrors: Partial<Record<keyof PermitParts, string>> = {};
         for (const { key } of PERMIT_FIELDS) {
-          if (!parts[key].trim()) nextErrors[key] = 'Campo obbligatorio';
-          else if (!iso && Object.values(parts).every((part) => part.trim())) {
+          if (!parts[key].trim()) {
+            nextErrors[key] = 'Campo obbligatorio';
+          } else if (!iso && Object.values(parts).every((part) => part.trim())) {
             nextErrors[key] = 'Formato non valido';
           }
         }

@@ -11,13 +11,15 @@ import { useStepValidation } from '../hooks/useStepValidation';
 
 export const ApplicantDataStep = forwardRef<StepRef>(
   function ApplicantDataStep(_, ref) {
-    const personalData = usePersonalDataForm();
+    const { fields: personalData, permit } = usePersonalDataForm();
     const user = useAppSelector(selectStatusUser);
 
     const { errors, validate, resetFieldError } =
       useStepValidation(personalData);
 
-    useImperativeHandle(ref, () => ({ validate }));
+    useImperativeHandle(ref, () => ({
+      validate: () => validate() && permit.validate(),
+    }));
 
     return (
       <Fragment>
@@ -37,12 +39,12 @@ export const ApplicantDataStep = forwardRef<StepRef>(
           }}
         >
           <Title
-            text="Ecco a chi verrà assegnata la carta"
+            text="Conferma i tuoi dati anagrafici"
             variant="MD"
             fontWeight={700}
           />
           <VSpacer />
-          <Body>Conferma i tuoi dati anagrafici.</Body>
+          <Body>Ecco a chi verrà assegnata la carta.</Body>
           <Box sx={{ mt: 4, display: 'grid', gap: 2.25 }}>
             {personalData
               .filter(({ field }) => field !== 'idCittadinanza')
@@ -114,6 +116,40 @@ export const ApplicantDataStep = forwardRef<StepRef>(
               })}
           </Box>
         </StepCard>
+        {permit.visible && (
+          <StepCard
+            sx={{
+              mt: 3,
+              '& > p:not([role="heading"])': {
+                fontSize: 18,
+                lineHeight: '28px',
+              },
+              '& .MuiOutlinedInput-root, & .MuiInputBase-input': { height: 52 },
+            }}
+          >
+            <Title
+              text="Indica la scadenza del tuo permesso di soggiorno"
+              variant="MD"
+              fontWeight={700}
+            />
+            <VSpacer />
+            <Body>Inserisci giorno, mese e anno in numeri. Es. 31 01 2029</Body>
+            <Box sx={{ mt: 3, display: 'grid', gap: 2.25 }}>
+              {permit.fields.map((field) => (
+                <AppTextField
+                  key={field.part}
+                  label={field.label}
+                  value={field.value}
+                  required
+                  error={!!field.error}
+                  helperText={field.error}
+                  inputProps={{ inputMode: 'numeric' }}
+                  onChange={(e) => field.onChange(e.target.value)}
+                />
+              ))}
+            </Box>
+          </StepCard>
+        )}
       </Fragment>
     );
   },

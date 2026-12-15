@@ -1,15 +1,16 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '../../core/store';
 import { RequestFormState } from './reducer';
-import { toApiDateTime } from './date';
+import { toApiDateTime, toIsoDateTime } from './date';
 
 export const selectRequestForm = (state: RootState) => {
-  const { dataNascita, ...rest } = state.request;
+  const { dataNascita, dataScadenzaPermessoSoggiorno, ...rest } = state.request;
 
   return {
     ...rest,
     informativaPrivacy: true,
     dataNascita: toApiDateTime(dataNascita),
+    dataScadenzaPermessoSoggiorno: toIsoDateTime(dataScadenzaPermessoSoggiorno),
   };
 };
 

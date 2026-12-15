@@ -24,13 +24,13 @@ export const GENERIC_ERROR_CONFIG: Record<number, GenericErrorConfig> = {
     icon: PriorityHigh,
     cAcLink: PERSONAL_DATA_HELP_URL,
     additionalDescription:
-      "Se hai cambiato residenza, aggiorna l'indirizzo sul portale MyINPS. In caso di problemi, contatta l'INPS.",
+      'Se hai cambiato residenza, aggiorna l’indirizzo sul portale dell’Anagrafe Nazionale.',
   },
   213: {
     errorCode: 213,
     title: 'La tua residenza non è presente nei sistemi',
     description:
-      "Inserisci un indirizzo valido sul portale MyINPS per continuare. In caso di problemi, contatta l'INPS.",
+      'Inserisci un indirizzo valido sul portale dell’Anagrafe Nazionale per continuare.',
     icon: PriorityHigh,
     cAcLink: PERSONAL_DATA_HELP_URL,
   },
@@ -38,7 +38,7 @@ export const GENERIC_ERROR_CONFIG: Record<number, GenericErrorConfig> = {
     errorCode: 214,
     title: "L'ente ha riscontrato dei problemi con la tua residenza",
     description:
-      "Inserisci un indirizzo valido sul portale MyINPS per continuare. In caso di problemi, contatta l'INPS.",
+      'Inserisci un indirizzo valido sul portale dell’Anagrafe Nazionale per continuare.',
     icon: PriorityHigh,
     cAcLink: PERSONAL_DATA_HELP_URL,
   },

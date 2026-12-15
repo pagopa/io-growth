@@ -7,7 +7,6 @@ import { useAppSelector } from '../../../hooks';
 import { StepCard } from '../StepCard';
 import type { StepRef } from '../types';
 import { usePersonalDataForm } from '../hooks/usePersonalDataForm';
-import { NON_EU_CITIZENSHIP } from '../hooks/permitExpiration';
 import { useStepValidation } from '../hooks/useStepValidation';
 
 export const ApplicantDataStep = forwardRef<StepRef>(

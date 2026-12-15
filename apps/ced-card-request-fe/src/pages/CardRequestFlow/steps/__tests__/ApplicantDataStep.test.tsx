@@ -57,6 +57,6 @@ it('requires a confirmed permit expiry only for non-EU applicants', async () => 
   chooseCitizenship('Italiana');
   expect(screen.queryByLabelText(/Giorno/)).toBeNull();
   await validate(true);
-  chooseCitizenship('Paesi extracomunitari');
+  chooseCitizenship('Paese non UE');
   await validate(false);
 });

@@ -123,7 +123,10 @@ export const usePersonalDataForm = () => {
         for (const { key } of PERMIT_FIELDS) {
           if (!parts[key].trim()) {
             nextErrors[key] = 'Campo obbligatorio';
-          } else if (!iso && Object.values(parts).every((part) => part.trim())) {
+          } else if (
+            !iso &&
+            Object.values(parts).every((part) => part.trim())
+          ) {
             nextErrors[key] = 'Formato non valido';
           }
         }

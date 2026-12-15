@@ -1,6 +1,11 @@
 import { Box, Stack } from '@mui/material';
 import { useLocation, useParams } from 'react-router-dom';
-import { PageCover, PageHeader, QueryGuard } from '../../components';
+import {
+  PageCover,
+  PageHeader,
+  QueryGuard,
+  SurveyBanner,
+} from '../../components';
 import { ContactsSection } from '../../components/ContactsSection';
 import { ItemsSection } from '../../components/ItemsSection/index';
 import { useGetEntityDetailQuery } from '../../features/entities/api';
@@ -137,6 +142,7 @@ export default function EntityDetailPage() {
                 items={opportunities}
                 hideEyebrow
               />
+              <SurveyBanner sx={{ px: '44px' }} />
               <ItemsSection
                 variant="access-point"
                 entityId={id ?? ''}

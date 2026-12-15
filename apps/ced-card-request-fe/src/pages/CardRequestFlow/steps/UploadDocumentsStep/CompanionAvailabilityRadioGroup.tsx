@@ -153,6 +153,7 @@ export const CompanionAvailabilityRadioGroup = ({
         <FormHelperText
           id={COMPANION_AVAILABILITY_ERROR_ID}
           error
+          tabIndex={-1}
           sx={{ mt: 1.5 }}
         >
           {helperText}

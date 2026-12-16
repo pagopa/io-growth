@@ -75,9 +75,16 @@ function RadioCard({
   onChange: (v: string) => void;
 }>) {
   const errorId = useId();
+  const titleId = useId();
   return (
     <StepCard>
-      <Title text={title} variant="SM" />
+      <Title
+        id={titleId}
+        tabIndex={-1}
+        aria-describedby={error ? errorId : undefined}
+        text={title}
+        variant="SM"
+      />
 
       {subtitle && (
         <>
@@ -90,7 +97,7 @@ function RadioCard({
         sx={{ mt: 3, width: '100%', bgcolor: 'transparent' }}
       >
         <AppRadioList
-          aria-label={title}
+          aria-labelledby={titleId}
           aria-invalid={!!error || undefined}
           aria-describedby={error ? errorId : undefined}
           value={value}

@@ -241,16 +241,18 @@ export default function CardRequestFlowPage() {
     const invalidField = stepFieldsRef.current?.querySelector<HTMLElement>(
       '[aria-invalid="true"]:not([aria-hidden="true"]):not(:disabled):not([aria-disabled="true"])',
     );
-    // For radio groups, focus the error text so TalkBack reads it first.
-    const radio =
-      invalidField?.getAttribute('role') === 'radiogroup'
-        ? invalidField.querySelector<HTMLInputElement>(
-            'input[type="radio"]:not(:disabled)',
-          )
-        : null;
+    const radioGroup =
+      invalidField?.getAttribute('role') === 'radiogroup' ? invalidField : null;
+    const radio = radioGroup?.querySelector<HTMLInputElement>(
+      'input[type="radio"]:not(:disabled)',
+    );
+    const titleId = radioGroup?.getAttribute('aria-labelledby');
     const errorId = radio?.getAttribute('aria-describedby');
     const focusTarget =
-      (errorId && document.getElementById(errorId)) || radio || invalidField;
+      (titleId && document.getElementById(titleId)) ||
+      (errorId && document.getElementById(errorId)) ||
+      radio ||
+      invalidField;
     if (!focusTarget) return;
     if (focusTarget === document.activeElement) {
       // Re-trigger focus when assistive technology leaves DOM focus on this control.

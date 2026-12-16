@@ -34,7 +34,7 @@ type TitleProps = {
   text: string;
   variant: Variant;
   fontWeight?: TypographyProps["fontWeight"];
-};
+} & Pick<TypographyProps, "id" | "tabIndex" | "aria-describedby">;
 
 const titleA11yLevel: Record<Variant, number> = {
   XXL: 1,
@@ -45,10 +45,16 @@ const titleA11yLevel: Record<Variant, number> = {
   XS: 4,
 };
 
-export const Title = ({ text, variant, fontWeight = 600 }: TitleProps) => {
+export const Title = ({
+  text,
+  variant,
+  fontWeight = 600,
+  ...props
+}: TitleProps) => {
   const theme = useTheme();
   return (
     <Typography
+      {...props}
       role="heading"
       aria-level={titleA11yLevel[variant]}
       sx={{

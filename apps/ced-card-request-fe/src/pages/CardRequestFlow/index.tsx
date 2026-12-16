@@ -17,6 +17,7 @@ import {
   getDocumentTypeContinuation,
   getPreviousStepBeforeSummary,
 } from './utils/documentTypeFlow';
+import { getInvalidFocusTarget } from './utils/getInvalidFocusTarget';
 import GenericError from '../GenericError';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { selectConfirmationForm } from '../../features/confirmation/reducer';
@@ -229,21 +230,7 @@ export default function CardRequestFlowPage() {
   useEffect(() => {
     if (!failedValidationAttempts) return;
 
-    const invalidField = stepFieldsRef.current?.querySelector<HTMLElement>(
-      '[aria-invalid="true"]:not([aria-hidden="true"]):not(:disabled):not([aria-disabled="true"])',
-    );
-    const radioGroup =
-      invalidField?.getAttribute('role') === 'radiogroup' ? invalidField : null;
-    const radio = radioGroup?.querySelector<HTMLInputElement>(
-      'input[type="radio"]:not(:disabled)',
-    );
-    const titleId = radioGroup?.getAttribute('aria-labelledby');
-    const errorId = radio?.getAttribute('aria-describedby');
-    const focusTarget =
-      (titleId && document.getElementById(titleId)) ||
-      (errorId && document.getElementById(errorId)) ||
-      radio ||
-      invalidField;
+    const focusTarget = getInvalidFocusTarget(stepFieldsRef.current);
     if (!focusTarget) return;
     if (focusTarget === document.activeElement) {
       // Re-trigger focus when assistive technology leaves DOM focus on this control.

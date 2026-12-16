@@ -69,6 +69,7 @@ if (typeof window !== 'undefined') {
       const authState = loadPersistedAuthState();
       if (authState) {
         store.dispatch(setCredentials(authState));
+        window.location.reload();
       } else {
         store.dispatch(clearSession());
       }

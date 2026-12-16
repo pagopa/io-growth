@@ -87,7 +87,7 @@ export default function GenericError({
     [resolvedErrorCode],
   );
 
-  useTrackErrorEvent('CED_CARD_REQUEST_ERROR', true, {
+  useTrackErrorEvent('CED_REQUEST_ERROR', true, {
     error_codes: resolvedErrorCodes.map(String).join(','),
   });
 

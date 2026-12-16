@@ -7,3 +7,4 @@ export * from './PageCover';
 export * from './PageHeader';
 export * from './QueryGuard';
 export * from './SectionTitle';
+export * from './SurveyBanner';

@@ -49,12 +49,19 @@ export const store = configureStore({
     getDefaultMiddleware().concat(baseApi.middleware, sessionExpiryMiddleware),
 });
 
+let lastAuthState = store.getState().auth;
+
 store.subscribe(() => {
   if (typeof window === 'undefined') {
     return;
   }
 
   const authState = store.getState().auth;
+  if (authState === lastAuthState) {
+    return;
+  }
+  lastAuthState = authState;
+
   if (authState.token && authState.user) {
     window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authState));
     return;

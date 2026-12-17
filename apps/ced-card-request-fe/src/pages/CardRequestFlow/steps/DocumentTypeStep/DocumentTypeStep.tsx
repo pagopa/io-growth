@@ -1,6 +1,12 @@
 import { Box, FormControl } from '@mui/material';
 import { Body, ErrorBody, Title, VSpacer } from '@pagopa/io-core-ui';
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import {
   AppRadioList,
   type RadioListOption,
@@ -68,9 +74,17 @@ function RadioCard({
   error?: string;
   onChange: (v: string) => void;
 }>) {
+  const errorId = useId();
+  const titleId = useId();
   return (
     <StepCard>
-      <Title text={title} variant="SM" />
+      <Title
+        id={titleId}
+        tabIndex={-1}
+        aria-describedby={error ? errorId : undefined}
+        text={title}
+        variant="SM"
+      />
 
       {subtitle && (
         <>
@@ -83,13 +97,20 @@ function RadioCard({
         sx={{ mt: 3, width: '100%', bgcolor: 'transparent' }}
       >
         <AppRadioList
+          aria-labelledby={titleId}
+          aria-invalid={!!error || undefined}
+          aria-describedby={error ? errorId : undefined}
           value={value}
           options={options}
           onChange={onChange}
           divider
           itemSx={itemSx}
         />
-        {error && <ErrorBody>{error}</ErrorBody>}
+        {error && (
+          <Box id={errorId} tabIndex={-1}>
+            <ErrorBody>{error}</ErrorBody>
+          </Box>
+        )}
       </FormControl>
     </StepCard>
   );

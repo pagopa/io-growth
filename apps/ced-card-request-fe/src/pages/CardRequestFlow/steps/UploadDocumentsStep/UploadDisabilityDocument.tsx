@@ -17,7 +17,14 @@ import {
   selectConfirmationForm,
   setField,
 } from '../../../../features/confirmation/reducer';
-import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { CompanionAvailabilityRadioGroup } from './CompanionAvailabilityRadioGroup';
 import type { StepRef } from '../../types';
 import { trackCardRequestEvent } from '../../../../mixpanel/trackEvent';
@@ -55,10 +62,14 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
     );
 
     const [uploadState, setUploadState] = useState<UploadState>('idle');
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const errorId = useId();
     const [uploadedDocument, setUploadedDocument] =
       useState<UploadedDocument | null>(null);
     const [validationError, setValidationError] = useState<string>();
     const [companionError, setCompanionError] = useState<string>();
+    const companionTitleId = useId();
+    const companionErrorId = useId();
 
     useEffect(() => {
       if (confirmationForm.nomeFile && confirmationForm.allegato) {
@@ -250,7 +261,13 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
             </Box>
           </StepCard>
           <StepCard>
-            <Title text="Hai diritto all'accompagnatore?" variant="SM" />
+            <Title
+              id={companionTitleId}
+              tabIndex={-1}
+              aria-describedby={companionError ? companionErrorId : undefined}
+              text="Hai diritto all'accompagnatore?"
+              variant="SM"
+            />
 
             <Body>
               Devi essere in possesso di una certificazione che lo conferma.
@@ -260,6 +277,8 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
               <CompanionAvailabilityRadioGroup
                 error={!!companionError}
                 helperText={companionError}
+                titleId={companionTitleId}
+                errorId={companionErrorId}
               />
             </FormControl>
           </StepCard>
@@ -297,7 +316,9 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
           <MarkdownRenderer content={markdownContent} />
           <Button
             variant="contained"
-            component="label"
+            onClick={() => fileInputRef.current?.click()}
+            aria-invalid={!!validationError || undefined}
+            aria-describedby={validationError ? errorId : undefined}
             sx={{
               bgcolor: theme.palette.common.primaryButton,
               textTransform: 'none',
@@ -305,17 +326,20 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
             }}
           >
             Carica file
-            <input
-              type="file"
-              accept=".pdf,.jpg"
-              hidden
-              onChange={handleFileChange}
-            />
           </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,.jpg"
+            hidden
+            onChange={handleFileChange}
+          />
         </Box>
 
         {validationError && (
-          <ErrorBody fontSize="14px">* {validationError}</ErrorBody>
+          <Box id={errorId}>
+            <ErrorBody fontSize="14px">* {validationError}</ErrorBody>
+          </Box>
         )}
       </StepCard>
     );

@@ -59,6 +59,7 @@
     "eslint-plugin-react-hooks": "catalog:",
     "eslint-plugin-react-refresh": "catalog:",
     "globals": "catalog:",
+    "jsdom": "^31.3.0",
     "orval": "catalog:",
     "prettier": "catalog:",
     "typescript": "catalog:",

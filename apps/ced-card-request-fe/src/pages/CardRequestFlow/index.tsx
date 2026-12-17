@@ -14,7 +14,7 @@ import type { StepRef } from './types';
 import { useSaveDataByStep } from './hooks/useSaveDataByStep';
 import {
   DOCUMENT_UPLOAD_STEP_INDEX,
-  getNextStepAfterDocumentType,
+  getDocumentTypeContinuation,
   getPreviousStepBeforeSummary,
 } from './utils/documentTypeFlow';
 import GenericError from '../GenericError';
@@ -34,6 +34,7 @@ import { selectStatusUser } from '../../features/status/selectors';
 import { resetForm as resetConfirmationForm } from '../../features/confirmation/reducer';
 import { isNetworkError } from '../../utils/apiError';
 import { DraftChoice } from './DraftChoice';
+import { MissingItalianDocument } from './MissingItalianDocument';
 
 const steps = [
   {
@@ -109,6 +110,7 @@ export default function CardRequestFlowPage() {
   const [currentStep, setCurrentStep] = useState(state?.step ?? 0);
   const [draftSaved, setDraftSaved] = useState(false);
   const [chooseDraft, setChooseDraft] = useState(state?.chooseDraft ?? false);
+  const [missingItalianDocument, setMissingItalianDocument] = useState(false);
   const stepRef = useRef<StepRef | null>(null);
   const recoveredPhotoPreview = useAppSelector(selectPhotoPreview);
   const [photoPreview, setPhotoPreview] = useState<string>(
@@ -174,7 +176,8 @@ export default function CardRequestFlowPage() {
       isPhotoError ||
       isConfirmError ||
       chooseDraft ||
-      draftSaved
+      draftSaved ||
+      missingItalianDocument
     ) {
       return;
     }
@@ -196,6 +199,7 @@ export default function CardRequestFlowPage() {
     isConfirmError,
     chooseDraft,
     draftSaved,
+    missingItalianDocument,
   ]);
 
   useEffect(() => {
@@ -305,10 +309,27 @@ export default function CardRequestFlowPage() {
     );
   }
 
+  if (missingItalianDocument) {
+    return (
+      <MissingItalianDocument
+        onClose={() => navigate(APP_ROUTES.HOME)}
+        onBack={() => setMissingItalianDocument(false)}
+      />
+    );
+  }
+
   const handleNext = async () => {
     if (stepRef.current) {
       const isValid = await stepRef.current.validate();
       if (!isValid) return;
+      const documentContinuation =
+        currentStep === 3
+          ? getDocumentTypeContinuation(confirmationForm)
+          : undefined;
+      if (documentContinuation === 'missing-document') {
+        setMissingItalianDocument(true);
+        return;
+      }
       trackCardRequestEvent('CED_CARD_REQUEST_STEP_COMPLETED', {
         event_type: 'tap',
         ...stepProperties(currentStep),
@@ -334,12 +355,11 @@ export default function CardRequestFlowPage() {
         savePhoto();
         return;
       }
-      if (currentStep === 3) {
+      if (documentContinuation !== undefined) {
         trackCardRequestEvent('CED_REQUEST_DOCUMENT_SELECTED', {
           event_type: 'tap',
         });
-        const nextStep = getNextStepAfterDocumentType(confirmationForm);
-        setCurrentStep(nextStep);
+        setCurrentStep(documentContinuation);
         return;
       }
     }

@@ -72,6 +72,9 @@ export const AddressStep = forwardRef<StepRef>(function AddressStep(_, ref) {
                 required={rules?.required}
                 onChange={handleChange}
                 {...rest}
+                {...(rules?.maxLength !== undefined && {
+                  inputProps: { maxLength: rules.maxLength },
+                })}
               />
             );
           },

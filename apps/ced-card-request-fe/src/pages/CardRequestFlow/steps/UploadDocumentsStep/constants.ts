@@ -4,51 +4,13 @@ import {
   setField,
 } from '../../../../features/confirmation/reducer';
 import { useAppDispatch, useAppSelector } from '../../../../hooks';
-
-export type AttestationValidationRules = {
-  required?: boolean;
-  maxLength?: number;
-  pattern?: RegExp;
-  patternMessage?: string;
-};
+import type { ValidationRules } from '../../hooks/useStepValidation';
 
 type AttestationFormField = {
   label: string;
   field: keyof ConfirmationFormState;
   type: 'text' | 'date' | 'select';
-  rules?: AttestationValidationRules;
-};
-
-export const validateAttestationField = (
-  value: unknown,
-  field: keyof ConfirmationFormState,
-  rules?: AttestationValidationRules,
-) => {
-  const stringValue = String(value ?? '').trim();
-
-  if (!stringValue) {
-    return rules?.required ? 'Campo obbligatorio' : undefined;
-  }
-
-  if (field === 'siglaProvinciaTribunale') {
-    if (stringValue.length !== 2) {
-      return 'Inserisci la sigla di 2 lettere (es. RM)';
-    }
-
-    if (rules?.pattern && !rules.pattern.test(stringValue)) {
-      return rules.patternMessage ?? 'Formato non valido';
-    }
-  }
-
-  if (rules?.maxLength && stringValue.length > rules.maxLength) {
-    return `Massimo ${rules.maxLength} caratteri`;
-  }
-
-  if (rules?.pattern && !rules.pattern.test(stringValue)) {
-    return rules.patternMessage ?? 'Formato non valido';
-  }
-
-  return undefined;
+  rules?: ValidationRules;
 };
 
 export const ATTESTATION_FORM_CONFIG: AttestationFormField[] = [

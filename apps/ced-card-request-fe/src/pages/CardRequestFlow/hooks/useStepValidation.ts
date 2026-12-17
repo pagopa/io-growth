@@ -1,7 +1,4 @@
 import { useState } from 'react';
-import type { NuovaDomandaInBozzaRequest } from '../../../generated/model';
-
-type RequestField = keyof NuovaDomandaInBozzaRequest;
 
 export type ValidationRules = {
   required?: boolean;
@@ -10,15 +7,23 @@ export type ValidationRules = {
   patternMessage?: string;
 };
 
-export type ValidatableField = {
-  field: RequestField;
+export type ValidatableField<Field extends string = string> = {
+  field: Field;
   value: string;
   rules?: ValidationRules;
 };
 
-export type FieldErrors = Partial<Record<RequestField, string>>;
+export type FieldErrors<Field extends string = string> = Partial<
+  Record<Field, string>
+>;
 
-const getFieldError = ({ value, rules }: ValidatableField) => {
+export const getFieldError = ({
+  value,
+  rules,
+}: {
+  value: string;
+  rules?: ValidationRules;
+}) => {
   const { required, maxLength, pattern, patternMessage } = rules ?? {};
   const trimmed = value.trim();
 
@@ -33,15 +38,17 @@ const getFieldError = ({ value, rules }: ValidatableField) => {
   return undefined;
 };
 
-export const useStepValidation = (fields: ValidatableField[]) => {
-  const [errors, setErrors] = useState<FieldErrors>({});
+export const useStepValidation = <Field extends string>(
+  fields: readonly ValidatableField<Field>[],
+) => {
+  const [errors, setErrors] = useState<FieldErrors<Field>>({});
 
-  const resetFieldError = (field: RequestField) => {
+  const resetFieldError = (field: Field) => {
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
   };
 
   const validate = () => {
-    const newErrors: FieldErrors = {};
+    const newErrors: FieldErrors<Field> = {};
 
     for (const item of fields) {
       const error = getFieldError(item);

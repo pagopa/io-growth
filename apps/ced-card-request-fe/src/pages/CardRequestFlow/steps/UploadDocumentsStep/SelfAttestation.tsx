@@ -4,15 +4,13 @@ import { Box, FormControl } from '@mui/material';
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { CompanionAvailabilityRadioGroup } from './CompanionAvailabilityRadioGroup';
 import { AppDatePicker, AppSelect, AppTextField } from '../../../../components';
-import { useAttestationDataForm, validateAttestationField } from './constants';
+import { useAttestationDataForm } from './constants';
 import type { StepRef } from '../../types';
 import { useToast } from '../../../../contexts';
-import {
-  ConfirmationFormState,
-  makeSelectConfirmationField,
-} from '../../../../features/confirmation/reducer';
+import { makeSelectConfirmationField } from '../../../../features/confirmation/reducer';
 import { useAppSelector } from '../../../../hooks';
 import { trackCardRequestEvent } from '../../../../mixpanel/trackEvent';
+import { useStepValidation } from '../../hooks/useStepValidation';
 
 export const SelfAttestation = forwardRef<StepRef>(
   function SelfAttestation(_, ref) {
@@ -22,26 +20,15 @@ export const SelfAttestation = forwardRef<StepRef>(
       'dirittoAccompagnatore',
     );
     const [companionError, setCompanionError] = useState<string>();
-    const [fieldErrors, setFieldErrors] = useState<
-      Partial<Record<keyof ConfirmationFormState, string>>
-    >({});
+    const {
+      errors,
+      validate: validateFields,
+      resetFieldError,
+    } = useStepValidation(attestationForm);
 
     useImperativeHandle(ref, () => ({
       validate: () => {
-        const nextErrors: Partial<Record<keyof ConfirmationFormState, string>> =
-          {};
-
-        for (const item of attestationForm) {
-          const error = validateAttestationField(
-            item.value,
-            item.field,
-            item.rules,
-          );
-          if (error) nextErrors[item.field] = error;
-        }
-
-        setFieldErrors(nextErrors);
-
+        const fieldsValid = validateFields();
         const companionMissing =
           selectedCompanionValue === null ||
           selectedCompanionValue === undefined;
@@ -49,7 +36,7 @@ export const SelfAttestation = forwardRef<StepRef>(
           companionMissing ? '* Campo obbligatorio' : undefined,
         );
 
-        if (Object.keys(nextErrors).length > 0 || companionMissing) {
+        if (!fieldsValid || companionMissing) {
           showToast('Completa le informazioni per continuare', 'error');
           trackCardRequestEvent('CED_REQUEST_DOCUMENT_REQUIRED_ERROR', {
             event_category: 'KO',
@@ -74,12 +61,10 @@ export const SelfAttestation = forwardRef<StepRef>(
           <Box sx={{ display: 'grid', gap: 2.25 }}>
             {attestationForm.map(
               ({ field, type, rules, onChange, ...rest }) => {
-                const error = fieldErrors[field];
+                const error = errors[field];
                 const handleChange = (e: { target: { value: unknown } }) => {
                   onChange(e);
-                  setFieldErrors((prev) =>
-                    prev[field] ? { ...prev, [field]: undefined } : prev,
-                  );
+                  resetFieldError(field);
                 };
                 if (type === 'date') {
                   return (

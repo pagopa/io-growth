@@ -1,7 +1,7 @@
 import { Body, Title, VSpacer } from '@pagopa/io-core-ui';
 import { StepCard } from '../../StepCard';
 import { Box, FormControl } from '@mui/material';
-import { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useId, useImperativeHandle, useState } from 'react';
 import { CompanionAvailabilityRadioGroup } from './CompanionAvailabilityRadioGroup';
 import { AppDatePicker, AppSelect, AppTextField } from '../../../../components';
 import { useAttestationDataForm, validateAttestationField } from './constants';
@@ -25,6 +25,8 @@ export const SelfAttestation = forwardRef<StepRef>(
       'dirittoAccompagnatore',
     );
     const [companionError, setCompanionError] = useState<string>();
+    const companionTitleId = useId();
+    const companionErrorId = useId();
 
     useImperativeHandle(ref, () => ({
       validate: () => {
@@ -115,7 +117,13 @@ export const SelfAttestation = forwardRef<StepRef>(
         </StepCard>
         <VSpacer size={16} />
         <StepCard>
-          <Title text="Hai diritto all'accompagnatore?" variant="SM" />
+          <Title
+            id={companionTitleId}
+            tabIndex={-1}
+            aria-describedby={companionError ? companionErrorId : undefined}
+            text="Hai diritto all'accompagnatore?"
+            variant="SM"
+          />
 
           <Body>
             Devi essere in possesso di una certificazione che lo conferma.
@@ -125,6 +133,8 @@ export const SelfAttestation = forwardRef<StepRef>(
             <CompanionAvailabilityRadioGroup
               error={!!companionError}
               helperText={companionError}
+              titleId={companionTitleId}
+              errorId={companionErrorId}
             />
           </FormControl>
         </StepCard>

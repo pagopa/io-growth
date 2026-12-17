@@ -23,6 +23,6 @@ export const checkBenefitEquality = (
       );
     case 'free':
     case 'priority':
-      return true;
+      return benefit.type === companionBenefit.type;
   }
 };

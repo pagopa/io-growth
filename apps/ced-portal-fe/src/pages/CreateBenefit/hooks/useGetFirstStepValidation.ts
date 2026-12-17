@@ -5,6 +5,7 @@ import {
 } from '../../../features/opportunityCreation/selectors';
 import { useAppSelector } from '../../../hooks';
 import { isValidHttpsUrl } from '../../../utils';
+import { isPercentageDiscountOutOfRange } from '../utils/benefitValue';
 
 export const useGetFirstStepValidation = () => {
   const opportunityForm = useAppSelector(baseSelectOpportunityForm);
@@ -39,11 +40,15 @@ export const useGetFirstStepValidation = () => {
     const { type } = benefit;
     switch (type) {
       case 'discount':
-        return !!benefit.value || !!benefit.discountType;
+        return (
+          !!benefit.value &&
+          !!benefit.discountType &&
+          !isPercentageDiscountOutOfRange(benefit.discountType, benefit.value)
+        );
       case 'reduced_fixed_price':
         return !!benefit.value;
       case 'other':
-        return !!benefit.description;
+        return !!benefit.description?.trim();
       case 'free':
       case 'priority':
         return true;

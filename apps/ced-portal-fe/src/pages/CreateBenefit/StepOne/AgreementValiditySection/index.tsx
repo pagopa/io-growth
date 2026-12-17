@@ -128,7 +128,6 @@ export function AgreementValiditySection({
               disabled={disabledNotLocalizedField || isStartDateDisabled}
               required
               error={startDateError}
-              helperText={startDateError ? 'Campo obbligatorio' : undefined}
               value={dateFrom}
               onChange={(event) =>
                 dispatch(
@@ -141,7 +140,7 @@ export function AgreementValiditySection({
               InputLabelProps={{ shrink: true }}
             />
             <Typography sx={{ mt: 0.5, fontSize: 12, color: 'text.secondary' }}>
-              {copy.dateHelperText}
+              {startDateError ? 'Campo obbligatorio' : copy.dateHelperText}
             </Typography>
           </Box>
 

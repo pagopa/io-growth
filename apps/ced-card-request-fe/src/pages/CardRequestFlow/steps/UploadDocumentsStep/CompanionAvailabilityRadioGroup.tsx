@@ -23,16 +23,18 @@ const YES_NO_OPTIONS = [
   { label: 'No', value: 'no', subtitle: '' },
 ] as const;
 
-const COMPANION_AVAILABILITY_ERROR_ID = 'companion-availability-error';
-
 type CompanionAvailabilityRadioGroupProps = {
   error?: boolean;
   helperText?: string;
+  titleId: string;
+  errorId: string;
 };
 
 export const CompanionAvailabilityRadioGroup = ({
   error,
   helperText,
+  titleId,
+  errorId,
 }: CompanionAvailabilityRadioGroupProps) => {
   const dispatch = useAppDispatch();
   const selectedValue = useAppSelector(makeSelectConfirmationField)(
@@ -46,9 +48,10 @@ export const CompanionAvailabilityRadioGroup = ({
   return (
     <Box>
       <RadioGroup
-        aria-label="Hai diritto all'accompagnatore?"
+        aria-labelledby={titleId}
         aria-invalid={hasError || undefined}
         aria-required="true"
+        aria-describedby={hasError ? errorId : undefined}
         name="dirittoAccompagnatore"
         value={currentValue}
         onChange={(_, value) => {
@@ -69,9 +72,7 @@ export const CompanionAvailabilityRadioGroup = ({
                 <Radio
                   disableRipple
                   inputProps={{
-                    'aria-describedby': hasError
-                      ? COMPANION_AVAILABILITY_ERROR_ID
-                      : undefined,
+                    'aria-describedby': hasError ? errorId : undefined,
                   }}
                   icon={
                     <Box
@@ -150,12 +151,7 @@ export const CompanionAvailabilityRadioGroup = ({
         ))}
       </RadioGroup>
       {hasError && helperText && (
-        <FormHelperText
-          id={COMPANION_AVAILABILITY_ERROR_ID}
-          error
-          tabIndex={-1}
-          sx={{ mt: 1.5 }}
-        >
+        <FormHelperText id={errorId} error tabIndex={-1} sx={{ mt: 1.5 }}>
           {helperText}
         </FormHelperText>
       )}

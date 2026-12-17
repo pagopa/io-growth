@@ -68,6 +68,8 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
       useState<UploadedDocument | null>(null);
     const [validationError, setValidationError] = useState<string>();
     const [companionError, setCompanionError] = useState<string>();
+    const companionTitleId = useId();
+    const companionErrorId = useId();
 
     useEffect(() => {
       if (confirmationForm.nomeFile && confirmationForm.allegato) {
@@ -259,7 +261,13 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
             </Box>
           </StepCard>
           <StepCard>
-            <Title text="Hai diritto all'accompagnatore?" variant="SM" />
+            <Title
+              id={companionTitleId}
+              tabIndex={-1}
+              aria-describedby={companionError ? companionErrorId : undefined}
+              text="Hai diritto all'accompagnatore?"
+              variant="SM"
+            />
 
             <Body>
               Devi essere in possesso di una certificazione che lo conferma.
@@ -269,6 +277,8 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
               <CompanionAvailabilityRadioGroup
                 error={!!companionError}
                 helperText={companionError}
+                titleId={companionTitleId}
+                errorId={companionErrorId}
               />
             </FormControl>
           </StepCard>

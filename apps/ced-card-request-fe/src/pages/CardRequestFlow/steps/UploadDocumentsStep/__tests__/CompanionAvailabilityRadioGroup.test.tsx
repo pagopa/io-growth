@@ -13,10 +13,14 @@ describe('CompanionAvailabilityRadioGroup', () => {
       <CompanionAvailabilityRadioGroup
         error
         helperText="* Campo obbligatorio"
+        titleId="companion-title"
+        errorId="companion-error"
       />,
     );
 
-    expect(markup).toContain('id="companion-availability-error"');
+    expect(markup).toContain('aria-labelledby="companion-title"');
+    expect(markup).toContain('id="companion-error"');
+    expect(markup).toContain('aria-describedby="companion-error"');
     expect(markup).toContain('tabindex="-1"');
   });
 });

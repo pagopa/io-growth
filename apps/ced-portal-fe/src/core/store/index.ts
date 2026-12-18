@@ -1,6 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { baseApi } from '../api/baseApi';
-import { authReducer } from '../auth/authSlice';
+import { authReducer, clearSession, setCredentials } from '../auth/authSlice';
+import { sessionExpiryMiddleware } from '../auth/sessionExpiryMiddleware';
 import type { AuthState } from '../auth/types';
 import { locationReducer } from '../../features/location/locationSlice';
 import { websiteReducer } from '../../features/website/websiteSlice';
@@ -45,8 +46,10 @@ export const store = configureStore({
     [baseApi.reducerPath]: baseApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(baseApi.middleware),
+    getDefaultMiddleware().concat(baseApi.middleware, sessionExpiryMiddleware),
 });
+
+let lastAuthState = store.getState().auth;
 
 store.subscribe(() => {
   if (typeof window === 'undefined') {
@@ -54,6 +57,11 @@ store.subscribe(() => {
   }
 
   const authState = store.getState().auth;
+  if (authState === lastAuthState) {
+    return;
+  }
+  lastAuthState = authState;
+
   if (authState.token && authState.user) {
     window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authState));
     return;
@@ -61,6 +69,20 @@ store.subscribe(() => {
 
   window.localStorage.removeItem(AUTH_STORAGE_KEY);
 });
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === AUTH_STORAGE_KEY) {
+      const authState = loadPersistedAuthState();
+      if (authState) {
+        store.dispatch(setCredentials(authState));
+        window.location.reload();
+      } else {
+        store.dispatch(clearSession());
+      }
+    }
+  });
+}
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

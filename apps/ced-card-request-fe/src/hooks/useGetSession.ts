@@ -63,7 +63,7 @@ export const useGetSession = () => {
       dispatch(authActions.clearToken());
       if (getHttpStatus(sessionErrorMsg) === 401) {
         navigate(APP_ROUTES.UNAUTHORIZED, {
-          state: { status: 401 },
+          state: { status: 401, fimsSessionExpired: true },
         });
       } else {
         navigate(APP_ROUTES.GENERIC_ERROR, {

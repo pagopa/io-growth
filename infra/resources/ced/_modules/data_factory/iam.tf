@@ -1,6 +1,6 @@
 module "adf_storage_role_assignment" {
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 2.0"
+  version = "~> 5.0"
 
   principal_id    = azurerm_data_factory.this.identity[0].principal_id
   subscription_id = var.subscription_id

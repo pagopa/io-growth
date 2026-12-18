@@ -88,11 +88,8 @@ export default function GenericError({
   );
 
   useTrackErrorEvent('CED_REQUEST_ERROR', true, {
-    error_codes: resolvedErrorCodes.map(String).join(','),
-  });
-
-  useTrackLandedInPage('CED_REQUEST_ERROR', {
     event_category: 'KO',
+    error_codes: resolvedErrorCodes.map(String).join(','),
   });
 
   const requestErrorScreenEvent = useMemo(

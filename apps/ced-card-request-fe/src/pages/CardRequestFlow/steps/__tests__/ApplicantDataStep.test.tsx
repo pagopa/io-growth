@@ -16,7 +16,14 @@ it('requires a confirmed permit expiry only for non-EU applicants', async () => 
   const store = configureStore({
     reducer: { request: requestFormReducer, status: statusReducer },
   });
-  store.dispatch(setForm({ nome: 'Ada', cognome: 'Rossi', idCittadinanza: 3 }));
+  store.dispatch(
+    setForm({
+      nome: 'Ada',
+      cognome: 'Rossi',
+      idCittadinanza: 3,
+      dataScadenzaPermessoSoggiorno: null,
+    }),
+  );
   const step = createRef<StepRef>();
   render(
     <Provider store={store}>
@@ -56,7 +63,9 @@ it('requires a confirmed permit expiry only for non-EU applicants', async () => 
 
   chooseCitizenship('Italiana');
   expect(screen.queryByLabelText(/Giorno/)).toBeNull();
+  expect(store.getState().request.dataScadenzaPermessoSoggiorno).toBeNull();
   await validate(true);
   chooseCitizenship('Paese non UE');
   await validate(false);
+  expect(store.getState().request.dataScadenzaPermessoSoggiorno).toBeNull();
 });

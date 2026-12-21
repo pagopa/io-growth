@@ -39,7 +39,7 @@ export const ApplicantDataStep = forwardRef<StepRef>(
           }}
         >
           <Title
-            text="Conferma i tuoi dati anagrafici"
+            text="Conferma i tuoi dati anagrafici!"
             variant="MD"
             fontWeight={700}
           />

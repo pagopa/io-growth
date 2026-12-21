@@ -2,6 +2,7 @@ import { selectRequestForm } from '../../../features/request-form/selectors';
 import { selectStatusUser } from '../../../features/status/selectors';
 import { useAppSelector } from '../../../hooks';
 import { selectConfirmationForm } from '../../../features/confirmation/reducer';
+import { NON_EU_CITIZENSHIP, permitPartsFromIso } from './permitExpiration';
 
 const Cittadinanza = [
   'Italiana',
@@ -27,6 +28,13 @@ const getKeysByDocType = (docType: number | null | undefined) => {
   }
 };
 
+const formatPermitExpiry = (iso: string | null | undefined) => {
+  const { day, month, year } = permitPartsFromIso(iso);
+  return year
+    ? `${day.padStart(2, '0')}/${month.padStart(2, '0')}/${year}`
+    : '';
+};
+
 export const useGetSummaryValue = () => {
   const {
     capRec,
@@ -39,6 +47,7 @@ export const useGetSummaryValue = () => {
     civicoRec,
     datiAggiuntiviRec,
     pressoDenominazione,
+    dataScadenzaPermessoSoggiorno,
   } = useAppSelector(selectRequestForm);
 
   const user = useAppSelector(selectStatusUser);
@@ -56,6 +65,14 @@ export const useGetSummaryValue = () => {
     { label: 'Cognome', value: cognome },
     { label: 'Codice Fiscale', value: user?.fiscalCode ?? '' },
     { label: 'Cittadinanza', value: Cittadinanza[idCittadinanza] ?? '' },
+    ...(Number(idCittadinanza) === NON_EU_CITIZENSHIP
+      ? [
+          {
+            label: 'Scadenza permesso di soggiorno',
+            value: formatPermitExpiry(dataScadenzaPermessoSoggiorno),
+          },
+        ]
+      : []),
   ];
 
   const addressData = [

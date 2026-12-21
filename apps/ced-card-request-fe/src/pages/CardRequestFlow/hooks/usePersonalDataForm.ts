@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { setField } from '../../../features/request-form/reducer';
+import { setField, setForm } from '../../../features/request-form/reducer';
 import { useAppDispatch, useAppSelector } from '../../../hooks';
 import { NuovaDomandaInBozzaRequest } from '../../../generated/model';
 import { makeSelectRequestFormField } from '../../../features/request-form/selectors';
@@ -54,12 +54,6 @@ const PERSONAL_DATA_FORM_CONFIG: PersonalDataFormType[] = [
   },
 ];
 
-/**
- * If cittadinanzaOptions change to 1 or 2, clean dataScadenzaPermessoSoggiorno
- */
-const clearPermit = () =>
-  setField({ field: 'dataScadenzaPermessoSoggiorno', value: null });
-
 export const usePersonalDataForm = () => {
   const dispatch = useAppDispatch();
   const selectFieldValue = useAppSelector(makeSelectRequestFormField);
@@ -72,7 +66,6 @@ export const usePersonalDataForm = () => {
   const [permitErrors, setPermitErrors] = useState<
     Partial<Record<keyof PermitParts, string>>
   >({});
-
   const visible = citizenship === NON_EU_CITIZENSHIP;
 
   const saveParts = (next: PermitParts) => {
@@ -97,12 +90,14 @@ export const usePersonalDataForm = () => {
           return;
         }
         const nextCitizenship = Number(value);
-        dispatch(setField({ field, value: nextCitizenship }));
-        if (nextCitizenship !== NON_EU_CITIZENSHIP) {
-          setParts(emptyPermitParts());
-          setPermitErrors({});
-          dispatch(clearPermit());
-        }
+        dispatch(
+          setForm({
+            idCittadinanza: nextCitizenship,
+            dataScadenzaPermessoSoggiorno: null,
+          }),
+        );
+        setParts(emptyPermitParts());
+        setPermitErrors({});
       },
     })),
     permit: {
@@ -126,8 +121,12 @@ export const usePersonalDataForm = () => {
         const iso = permitIsoFromParts(parts);
         const nextErrors: Partial<Record<keyof PermitParts, string>> = {};
         for (const { key } of PERMIT_FIELDS) {
-          if (!parts[key].trim()) nextErrors[key] = 'Campo obbligatorio';
-          else if (!iso && Object.values(parts).every((part) => part.trim())) {
+          if (!parts[key].trim()) {
+            nextErrors[key] = 'Campo obbligatorio';
+          } else if (
+            !iso &&
+            Object.values(parts).every((part) => part.trim())
+          ) {
             nextErrors[key] = 'Formato non valido';
           }
         }

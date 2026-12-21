@@ -11,8 +11,7 @@ import { trackCardRequestEvent } from '../../mixpanel/trackEvent';
 
 export default function SubmissionSuccess() {
   const theme = useTheme();
-  useTrackLandedInPage('CED_CARD_REQUEST_SUCCESS');
-  useTrackLandedInPage('CED_REQUEST_UX_SUCCESS');
+  useTrackLandedInPage('CED_REQUEST_SUCCESS');
 
   const numDomus = useAppSelector(selectNumDomus);
   const headingRef = useRef<HTMLDivElement>(null);

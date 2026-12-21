@@ -12,30 +12,14 @@ type CarouselProps = {
 export const Carousel = ({ list }: CarouselProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState<number>(0);
-  const isAdjustingRef = useRef(false);
-  const scrollEndTimeoutRef = useRef<number | null>(null);
-  const currentExtendedIndexRef = useRef(1);
-
-  const extendedList = [list[list.length - 1], ...list, list[0]];
-
-  const mapExtendedToRealIndex = useCallback(
-    (extendedIndex: number) => {
-      if (extendedIndex === 0) return list.length - 1;
-      if (extendedIndex === extendedList.length - 1) return 0;
-      return extendedIndex - 1;
-    },
-    [extendedList.length, list.length],
-  );
+  const currentExtendedIndexRef = useRef(0);
 
   const scrollToExtendedIndex = useCallback(
     (index: number, behavior: ScrollBehavior) => {
       const container = containerRef.current;
       if (!container) return;
 
-      const boundedIndex = Math.max(
-        0,
-        Math.min(index, extendedList.length - 1),
-      );
+      const boundedIndex = Math.max(0, Math.min(index, list.length - 1));
       const target = container.children[boundedIndex] as
         | HTMLElement
         | undefined;
@@ -56,12 +40,12 @@ export const Carousel = ({ list }: CarouselProps) => {
         behavior,
       });
     },
-    [extendedList.length],
+    [list.length],
   );
 
   useEffect(() => {
-    scrollToExtendedIndex(1, 'auto');
-    currentExtendedIndexRef.current = 1;
+    scrollToExtendedIndex(0, 'auto');
+    currentExtendedIndexRef.current = 0;
   }, [scrollToExtendedIndex]);
 
   useEffect(() => {
@@ -81,8 +65,6 @@ export const Carousel = ({ list }: CarouselProps) => {
     if (!container) return;
 
     const handleScroll = () => {
-      if (isAdjustingRef.current) return;
-
       const slides = Array.from(container.children) as HTMLElement[];
       if (!slides.length) return;
 
@@ -102,48 +84,18 @@ export const Carousel = ({ list }: CarouselProps) => {
       });
 
       currentExtendedIndexRef.current = nearestIdx;
-      const mappedIdx = mapExtendedToRealIndex(nearestIdx);
-      setActiveIdx((prev) => (prev === mappedIdx ? prev : mappedIdx));
-
-      if (scrollEndTimeoutRef.current) {
-        window.clearTimeout(scrollEndTimeoutRef.current);
-      }
-
-      scrollEndTimeoutRef.current = window.setTimeout(() => {
-        if (nearestIdx === 0) {
-          isAdjustingRef.current = true;
-          scrollToExtendedIndex(list.length, 'auto');
-          currentExtendedIndexRef.current = list.length;
-          isAdjustingRef.current = false;
-          return;
-        }
-
-        if (nearestIdx === extendedList.length - 1) {
-          isAdjustingRef.current = true;
-          scrollToExtendedIndex(1, 'auto');
-          currentExtendedIndexRef.current = 1;
-          isAdjustingRef.current = false;
-        }
-      }, 100);
+      setActiveIdx((prev) => (prev === nearestIdx ? prev : nearestIdx));
     };
 
     container.addEventListener('scroll', handleScroll);
     return () => {
       container.removeEventListener('scroll', handleScroll);
-      if (scrollEndTimeoutRef.current) {
-        window.clearTimeout(scrollEndTimeoutRef.current);
-      }
     };
-  }, [
-    extendedList.length,
-    list.length,
-    mapExtendedToRealIndex,
-    scrollToExtendedIndex,
-  ]);
+  }, [list.length, scrollToExtendedIndex]);
 
   const onClickDots = useCallback(
     (index: number) => {
-      scrollToExtendedIndex(index + 1, 'smooth');
+      scrollToExtendedIndex(index, 'smooth');
     },
     [scrollToExtendedIndex],
   );
@@ -151,25 +103,19 @@ export const Carousel = ({ list }: CarouselProps) => {
   const onStep = useCallback(
     (direction: 'prev' | 'next') => {
       const current = currentExtendedIndexRef.current;
-
-      if (direction === 'next') {
-        const nextExtended =
-          current >= list.length ? list.length + 1 : current + 1;
-        scrollToExtendedIndex(nextExtended, 'smooth');
-        return;
-      }
-
-      const prevExtended = current <= 1 ? 0 : current - 1;
-      scrollToExtendedIndex(prevExtended, 'smooth');
+      const nextIndex =
+        direction === 'next'
+          ? Math.min(current + 1, list.length - 1)
+          : Math.max(current - 1, 0);
+      currentExtendedIndexRef.current = nextIndex;
+      scrollToExtendedIndex(nextIndex, 'smooth');
     },
     [list.length, scrollToExtendedIndex],
   );
 
   const handleSlideFocus = useCallback(
-    (idx: number, isLoopDuplicate: boolean) => {
-      if (!isLoopDuplicate) {
-        scrollToExtendedIndex(idx, 'auto');
-      }
+    (idx: number) => {
+      scrollToExtendedIndex(idx, 'auto');
     },
     [scrollToExtendedIndex],
   );
@@ -195,23 +141,17 @@ export const Carousel = ({ list }: CarouselProps) => {
       aria-label="Carosello partner in primo piano"
     >
       <ScrollArea ref={containerRef}>
-        {extendedList.map((item, idx) => {
-          const isLoopDuplicate = idx === 0 || idx === extendedList.length - 1;
-
-          return (
-            <SlideBox
-              key={`${item.title}-${idx}`}
-              aria-hidden={isLoopDuplicate ? true : undefined}
-              onFocus={() => handleSlideFocus(idx, isLoopDuplicate)}
-            >
-              <PartnerCard
-                {...item}
-                isInert={isLoopDuplicate}
-                accessibilityLabel={`${item.title}, ${mapExtendedToRealIndex(idx) + 1} su ${list.length}`}
-              />
-            </SlideBox>
-          );
-        })}
+        {list.map((item, idx) => (
+          <SlideBox
+            key={`${item.title}-${idx}`}
+            onFocus={() => handleSlideFocus(idx)}
+          >
+            <PartnerCard
+              {...item}
+              accessibilityLabel={`${item.title}, ${idx + 1} su ${list.length}`}
+            />
+          </SlideBox>
+        ))}
       </ScrollArea>
 
       <Stack
@@ -224,6 +164,7 @@ export const Carousel = ({ list }: CarouselProps) => {
           onClick={() => onStep('prev')}
           sx={{ minWidth: 0, p: 0.5 }}
           aria-label="Elemento precedente del carosello"
+          disabled={activeIdx === 0}
         >
           <ChevronLeftRounded />
         </Button>
@@ -250,6 +191,7 @@ export const Carousel = ({ list }: CarouselProps) => {
           onClick={() => onStep('next')}
           sx={{ minWidth: 0, p: 0.5 }}
           aria-label="Elemento successivo del carosello"
+          disabled={activeIdx === list.length - 1}
         >
           <ChevronRightRounded />
         </Button>

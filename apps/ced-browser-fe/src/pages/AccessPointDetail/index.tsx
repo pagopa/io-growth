@@ -8,6 +8,7 @@ import {
   PageCover,
   PageHeader,
   QueryGuard,
+  SurveyBanner,
 } from '../../components/index.js';
 import { toEntityDetailRoute } from '../../app/routeConfig.js';
 import { useGetAccessPointDetailQuery } from '../../features/places/api.js';
@@ -165,6 +166,7 @@ export default function AccessPointDetailPage() {
               items={opportunities}
               hideEyebrow
             />
+            <SurveyBanner sx={{ px: '44px' }} />
             <ContactsSection
               contacts={{
                 ...resolvedData.contacts,

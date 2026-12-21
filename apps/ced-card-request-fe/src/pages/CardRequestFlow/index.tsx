@@ -14,7 +14,7 @@ import type { StepRef } from './types';
 import { useSaveDataByStep } from './hooks/useSaveDataByStep';
 import {
   DOCUMENT_UPLOAD_STEP_INDEX,
-  getNextStepAfterDocumentType,
+  getDocumentTypeContinuation,
   getPreviousStepBeforeSummary,
 } from './utils/documentTypeFlow';
 import GenericError from '../GenericError';
@@ -34,6 +34,7 @@ import { selectStatusUser } from '../../features/status/selectors';
 import { resetForm as resetConfirmationForm } from '../../features/confirmation/reducer';
 import { isNetworkError } from '../../utils/apiError';
 import { DraftChoice } from './DraftChoice';
+import { MissingItalianDocument } from './MissingItalianDocument';
 
 const steps = [
   {
@@ -43,7 +44,7 @@ const steps = [
     cancelLabel: 'Annulla',
   },
   {
-    title: 'Indica il tuo indirizzo',
+    title: "Indica l'indirizzo di spedizione",
     content: AddressStep,
     confirmLabel: 'Conferma',
     cancelLabel: undefined,
@@ -52,19 +53,19 @@ const steps = [
     title: 'Aggiungi una foto',
     content: PhotoUploadStep,
     confirmLabel: 'Continua',
-    cancelLabel: 'Riprendi più tardi',
+    cancelLabel: 'Salva bozza',
   },
   {
     title: 'Indica il tipo di documento',
     content: DocumentTypeStep,
     confirmLabel: 'Continua',
-    cancelLabel: 'Riprendi più tardi',
+    cancelLabel: 'Salva bozza',
   },
   {
     title: 'Carica il documento',
     content: UploadDocumentsStep,
     confirmLabel: 'Continua',
-    cancelLabel: 'Riprendi più tardi',
+    cancelLabel: 'Salva bozza',
   },
   { title: 'Conferma e invia', content: SummaryStep },
 ];
@@ -81,15 +82,6 @@ const STEP_EVENT_NAMES = [
   'CED_REQUEST_DOCUMENT_SELECTION',
   'CED_REQUEST_DOCUMENTATION',
   'CED_REQUEST_SUMMARY',
-];
-
-const LEGACY_STEP_EVENT_NAMES = [
-  'CED_CARD_REQUEST_APPLICANT_DATA',
-  'CED_CARD_REQUEST_ADDRESS',
-  'CED_CARD_REQUEST_PHOTO',
-  'CED_CARD_REQUEST_DOCUMENT_TYPE',
-  'CED_CARD_REQUEST_DOCUMENT_UPLOAD',
-  'CED_CARD_REQUEST_SUMMARY',
 ];
 
 const stepProperties = (step: number) => ({
@@ -109,6 +101,7 @@ export default function CardRequestFlowPage() {
   const [currentStep, setCurrentStep] = useState(state?.step ?? 0);
   const [draftSaved, setDraftSaved] = useState(false);
   const [chooseDraft, setChooseDraft] = useState(state?.chooseDraft ?? false);
+  const [missingItalianDocument, setMissingItalianDocument] = useState(false);
   const stepRef = useRef<StepRef | null>(null);
   const recoveredPhotoPreview = useAppSelector(selectPhotoPreview);
   const [photoPreview, setPhotoPreview] = useState<string>(
@@ -150,7 +143,7 @@ export default function CardRequestFlowPage() {
   } = useSaveDataByStep(goNextStep);
 
   const handleBack = () => {
-    trackCardRequestEvent('CED_CARD_REQUEST_BACK', {
+    trackCardRequestEvent('CED_REQUEST_BACK', {
       event_type: 'tap',
       ...stepProperties(currentStep),
     });
@@ -174,16 +167,13 @@ export default function CardRequestFlowPage() {
       isPhotoError ||
       isConfirmError ||
       chooseDraft ||
-      draftSaved
+      draftSaved ||
+      missingItalianDocument
     ) {
       return;
     }
 
     trackCardRequestEvent(STEP_EVENT_NAMES[currentStep], {
-      event_type: 'screen_view',
-      ...stepProperties(currentStep),
-    });
-    trackCardRequestEvent(LEGACY_STEP_EVENT_NAMES[currentStep], {
       event_type: 'screen_view',
       ...stepProperties(currentStep),
     });
@@ -196,6 +186,7 @@ export default function CardRequestFlowPage() {
     isConfirmError,
     chooseDraft,
     draftSaved,
+    missingItalianDocument,
   ]);
 
   useEffect(() => {
@@ -305,10 +296,27 @@ export default function CardRequestFlowPage() {
     );
   }
 
+  if (missingItalianDocument) {
+    return (
+      <MissingItalianDocument
+        onClose={() => navigate(APP_ROUTES.HOME)}
+        onBack={() => setMissingItalianDocument(false)}
+      />
+    );
+  }
+
   const handleNext = async () => {
     if (stepRef.current) {
       const isValid = await stepRef.current.validate();
       if (!isValid) return;
+      const documentContinuation =
+        currentStep === 3
+          ? getDocumentTypeContinuation(confirmationForm)
+          : undefined;
+      if (documentContinuation === 'missing-document') {
+        setMissingItalianDocument(true);
+        return;
+      }
       trackCardRequestEvent('CED_CARD_REQUEST_STEP_COMPLETED', {
         event_type: 'tap',
         ...stepProperties(currentStep),
@@ -334,12 +342,11 @@ export default function CardRequestFlowPage() {
         savePhoto();
         return;
       }
-      if (currentStep === 3) {
+      if (documentContinuation !== undefined) {
         trackCardRequestEvent('CED_REQUEST_DOCUMENT_SELECTED', {
           event_type: 'tap',
         });
-        const nextStep = getNextStepAfterDocumentType(confirmationForm);
-        setCurrentStep(nextStep);
+        setCurrentStep(documentContinuation);
         return;
       }
     }
@@ -349,7 +356,7 @@ export default function CardRequestFlowPage() {
   };
 
   const handleSubmit = async () => {
-    trackCardRequestEvent('CED_CARD_REQUEST_SUBMIT', {
+    trackCardRequestEvent('CED_REQUEST_SUBMIT', {
       event_type: 'tap',
       ...stepProperties(currentStep),
     });
@@ -365,7 +372,12 @@ export default function CardRequestFlowPage() {
     >
       <PageHeader
         title="Richiesta Carta Europea della Disabilità"
-        subtitle={<Body>Completa i passaggi e invia la richiesta.</Body>}
+        subtitle={
+          <Body>
+            Completa i passaggi per inviare la richiesta. Se vuoi, puoi salvare
+            e riprendere più tardi.
+          </Body>
+        }
         onBack={handleBack}
       />
 
@@ -420,9 +432,9 @@ export default function CardRequestFlowPage() {
             variant="text"
             disabled={isLoading}
             onClick={
-              cancelLabel === 'Riprendi più tardi'
+              cancelLabel === 'Salva bozza'
                 ? () => {
-                    trackCardRequestEvent('CED_CARD_REQUEST_RESUME_LATER', {
+                    trackCardRequestEvent('CED_REQUEST_RESUME_LATER', {
                       event_type: 'tap',
                       ...stepProperties(currentStep),
                     });

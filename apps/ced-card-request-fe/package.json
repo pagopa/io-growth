@@ -1,7 +1,7 @@
 {
   "name": "ced-card-request-fe",
   "private": true,
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -59,6 +59,7 @@
     "eslint-plugin-react-hooks": "catalog:",
     "eslint-plugin-react-refresh": "catalog:",
     "globals": "catalog:",
+    "jsdom": "^26.1.0",
     "orval": "catalog:",
     "prettier": "catalog:",
     "typescript": "catalog:",

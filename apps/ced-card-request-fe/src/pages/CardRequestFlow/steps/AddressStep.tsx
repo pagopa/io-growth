@@ -37,44 +37,45 @@ export const AddressStep = forwardRef<StepRef>(function AddressStep(_, ref) {
 
   return (
     <StepCard>
-      <Title variant="SM" text="Dove vuoi ricevere la carta?" />
+      <Title variant="SM" text="Conferma l'indirizzo di spedizione" />
       <VSpacer />
       <Body>
-        Puoi indicare anche un indirizzo diverso da quello di residenza o
-        domicilio.
+        Ecco dove spediremo la carta. Puoi indicare un altro indirizzo se vuoi.
       </Body>
 
       <Box sx={{ mt: 3, display: 'grid', gap: 2.25 }}>
-        {addressFields.map(({ field, type, onChange, rules, ...rest }) => {
-          const error = errors[field];
-          const handleChange = (e: { target: { value: unknown } }) => {
-            onChange(e);
-            resetFieldError(field);
-          };
+        {addressFields.map(
+          ({ field, type, onChange, rules, hint, ...rest }) => {
+            const error = errors[field];
+            const handleChange = (e: { target: { value: unknown } }) => {
+              onChange(e);
+              resetFieldError(field);
+            };
 
-          if (type === 'select') {
+            if (type === 'select') {
+              return (
+                <AppSelect
+                  key={field}
+                  error={!!error}
+                  helperText={error ?? hint}
+                  required={rules?.required}
+                  onChange={handleChange}
+                  {...rest}
+                />
+              );
+            }
             return (
-              <AppSelect
+              <AppTextField
                 key={field}
                 error={!!error}
-                helperText={error}
+                helperText={error ?? hint}
                 required={rules?.required}
                 onChange={handleChange}
                 {...rest}
               />
             );
-          }
-          return (
-            <AppTextField
-              key={field}
-              error={!!error}
-              helperText={error}
-              required={rules?.required}
-              onChange={handleChange}
-              {...rest}
-            />
-          );
-        })}
+          },
+        )}
       </Box>
     </StepCard>
   );

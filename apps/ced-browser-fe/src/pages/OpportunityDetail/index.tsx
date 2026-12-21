@@ -12,6 +12,7 @@ import {
   PageHeader,
   QueryGuard,
   SectionTitle,
+  SurveyBanner,
 } from '../../components/index.js';
 import { PageErrorType } from '../../components/QueryGuard/ErrorScreen/types.js';
 import { useGetOpportunityDetailQuery } from '../../features/opportunities/api.js';
@@ -308,6 +309,7 @@ export default function OpportunityDetailPage() {
               />
             </Box>
           </Stack>
+          <SurveyBanner sx={{ px: '44px', pb: 4 }} />
         </Box>
       )}
     </QueryGuard>

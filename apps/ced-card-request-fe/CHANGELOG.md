@@ -1,5 +1,11 @@
 # ced-card-request-fe
 
+## 0.3.2
+
+### Patch Changes
+
+- 489b33c: Restore residence permit expiration date selection for non-EU citizens in the card request flow.
+
 ## 0.3.1
 
 ### Patch Changes

@@ -11,7 +11,7 @@ export const validateDocumentTypeForm = (form: DocumentTypeFormState) => {
   const requiredFields: Array<keyof DocumentTypeFormState> = ['hasDoc'];
 
   if (form.hasDoc === 'yes') requiredFields.push('province');
-  if (form.province === 'other') requiredFields.push('judgment');
+  if (form.province === 'no') requiredFields.push('judgment');
   if (form.judgment === 'no') requiredFields.push('inps');
 
   return requiredFields.reduce<
@@ -34,6 +34,14 @@ export const getNextStepAfterDocumentType = (
   }
 
   return SUMMARY_STEP_INDEX;
+};
+
+export const getDocumentTypeContinuation = (
+  confirmation: ConfermaDomandaRequest & Pick<DocumentTypeFormState, 'hasDoc'>,
+) => {
+  if (confirmation.hasDoc === 'no') return 'missing-document' as const;
+
+  return getNextStepAfterDocumentType(confirmation);
 };
 
 export const getPreviousStepBeforeSummary = (

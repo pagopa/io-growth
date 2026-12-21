@@ -34,6 +34,7 @@ export const baseApi = createApi({
     'Opportunities',
     'Entities',
     'Places',
+    'SurveyBanner',
   ],
   endpoints: () => ({}),
 });

@@ -5,3 +5,4 @@ export { mountSearchOpportunitiesHandler } from "./opportunities/search-opportun
 export { mountGetPlaceDetailHandler } from "./places/get-place-detail.handler.js";
 export { mountSearchPlacesHandler } from "./places/search-places.handler.js";
 export { mountGetOperatorProfileHandler } from "./profiles/get-operator-profile.handler.js";
+export { mountSurveyBannerDismissalHandler } from "./survey-banner/dismissal.handler.js";

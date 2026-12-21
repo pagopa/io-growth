@@ -22,6 +22,8 @@ tags:
     description: Retrieve operator profile details (require Bearer token)
   - name: Opportunities
     description: Browse and search CED opportunities (require session token)
+  - name: Survey Banner
+    description: Persist the citizen's survey-banner dismissal
 
 paths:
   /fauth:
@@ -218,6 +220,66 @@ paths:
                 $ref: "#/components/schemas/ProblemDetail"
         "401":
           description: Missing or invalid Bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+
+  /survey-banner/dismissal:
+    get:
+      tags:
+        - Survey Banner
+      summary: Get the citizen's survey-banner dismissal state
+      description: |
+        Returns whether the authenticated citizen dismissed the survey banner
+        within the last 30 days.
+      operationId: getSurveyBannerDismissal
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The current survey-banner dismissal state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurveyBannerDismissalResponse"
+        "401":
+          description: Unauthorized — invalid or expired session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    patch:
+      tags:
+        - Survey Banner
+      summary: Dismiss the survey banner
+      description: |
+        Saves the authenticated citizen's dismissal timestamp. The banner
+        becomes visible again after 30 days.
+      operationId: dismissSurveyBanner
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The survey banner was dismissed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurveyBannerDismissalResponse"
+        "401":
+          description: Unauthorized — invalid or expired session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Internal server error.
           content:
             application/json:
               schema:
@@ -627,6 +689,16 @@ components:
         protected endpoints.
 
   schemas:
+    SurveyBannerDismissalResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - isDismissed
+      properties:
+        isDismissed:
+          type: boolean
+          description: Whether the banner is currently dismissed.
+
     # -------------------------------------------------------------------------
     # Places search
     # -------------------------------------------------------------------------

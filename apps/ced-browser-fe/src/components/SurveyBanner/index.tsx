@@ -1,33 +1,13 @@
-import { Box, type SxProps, type Theme } from '@mui/material';
+import { Alert, Box, Button, type SxProps, type Theme } from '@mui/material';
 import { Banner, IllusMIFirma } from '@pagopa/mui-italia';
 import { useEffect, useRef, useState } from 'react';
+import {
+  useDismissSurveyBannerMutation,
+  useGetSurveyBannerDismissalQuery,
+} from '../../features/surveyBanner/api.js';
 
 const ENTITY_DETAIL_SURVEY_URL =
   'https://pagopa.qualtrics.com/jfe/form/SV_bw7dpQYxx6h89zU';
-
-const SURVEY_BANNER_DISMISSED_AT_KEY = 'survey_banner_dismissed_at';
-const SURVEY_BANNER_HIDDEN_MS = 30 * 24 * 60 * 60 * 1000;
-
-const isSurveyBannerHidden = () => {
-  try {
-    const dismissedAt = Number(
-      localStorage.getItem(SURVEY_BANNER_DISMISSED_AT_KEY),
-    );
-    return (
-      dismissedAt > 0 && Date.now() - dismissedAt < SURVEY_BANNER_HIDDEN_MS
-    );
-  } catch {
-    return false;
-  }
-};
-
-const saveSurveyBannerDismissal = () => {
-  try {
-    localStorage.setItem(SURVEY_BANNER_DISMISSED_AT_KEY, String(Date.now()));
-  } catch {
-    return;
-  }
-};
 
 const surveyBannerSx: SxProps<Theme> = {
   '& section': { position: 'relative', bgcolor: 'common.neutralGray' },
@@ -43,7 +23,16 @@ type SurveyBannerProps = {
 };
 
 export function SurveyBanner({ sx }: SurveyBannerProps) {
-  const [visible, setVisible] = useState(() => !isSurveyBannerHidden());
+  const {
+    data: dismissal,
+    isError: isDismissalLoadError,
+    isLoading,
+    refetch,
+  } = useGetSurveyBannerDismissalQuery();
+  const [dismissSurveyBanner, { isLoading: isSaving }] =
+    useDismissSurveyBannerMutation();
+  const [dismissedAfterSave, setDismissedAfterSave] = useState(false);
+  const [hasSaveError, setHasSaveError] = useState(false);
   const bannerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,29 +43,63 @@ export function SurveyBanner({ sx }: SurveyBannerProps) {
       'Vai al sondaggio. Raccontaci la tua esperienza con la Carta Europea della Disabilità e aiutaci a migliorare.',
     );
     bannerRef.current?.querySelector('p')?.setAttribute('aria-hidden', 'true');
-  }, [visible]);
+  }, [dismissal?.isDismissed, dismissedAfterSave]);
 
-  if (!visible) return null;
+  if (isLoading && dismissal === undefined) return null;
+
+  const isVisible = !dismissal?.isDismissed && !dismissedAfterSave;
+  const hasLoadError = isDismissalLoadError && dismissal === undefined;
+
+  const handleClose = () => {
+    if (isSaving) return;
+
+    setHasSaveError(false);
+    void dismissSurveyBanner()
+      .unwrap()
+      .then(
+        () => setDismissedAfterSave(true),
+        () => setHasSaveError(true),
+      );
+  };
 
   return (
     <Box sx={sx}>
-      <Box ref={bannerRef} sx={surveyBannerSx}>
-        <Banner
-          variant="tertiary"
-          icon={<IllusMIFirma size={40} title="" />}
-          title=""
-          message="Raccontaci la tua esperienza con la Carta Europea della Disabilità e aiutaci a migliorare."
-          cta={{
-            label: 'Vai al sondaggio',
-            href: ENTITY_DETAIL_SURVEY_URL,
-          }}
-          onClose={() => {
-            saveSurveyBannerDismissal();
-            setVisible(false);
-          }}
-          closeAriaLabel="Chiudi"
-        />
-      </Box>
+      {(hasLoadError || hasSaveError) && (
+        <Alert
+          action={
+            hasLoadError ? (
+              <Button
+                color="inherit"
+                onClick={() => void refetch()}
+                size="small"
+              >
+                Riprova
+              </Button>
+            ) : undefined
+          }
+          severity="error"
+        >
+          {hasLoadError
+            ? 'Non è stato possibile verificare se hai già chiuso il banner.'
+            : 'Non è stato possibile salvare la chiusura del banner. Riprova.'}
+        </Alert>
+      )}
+      {isVisible && (
+        <Box ref={bannerRef} sx={surveyBannerSx}>
+          <Banner
+            variant="tertiary"
+            icon={<IllusMIFirma size={40} title="" />}
+            title=""
+            message="Raccontaci la tua esperienza con la Carta Europea della Disabilità e aiutaci a migliorare."
+            cta={{
+              label: 'Vai al sondaggio',
+              href: ENTITY_DETAIL_SURVEY_URL,
+            }}
+            onClose={handleClose}
+            closeAriaLabel="Chiudi"
+          />
+        </Box>
+      )}
     </Box>
   );
 }

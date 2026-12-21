@@ -32,6 +32,7 @@ import {
   mountInfoStartupHandler,
   mountSearchOpportunitiesHandler,
   mountSearchPlacesHandler,
+  mountSurveyBannerDismissalHandler,
 } from "./adapters/inbound/fastify/index.js";
 import { createDrizzleHealthCheckRepository } from "./adapters/outbound/drizzle/drizzle-health-check.repository.js";
 import { createDrizzleOpportunityRepository } from "./adapters/outbound/drizzle/drizzle-opportunity.repository.js";
@@ -39,6 +40,7 @@ import { createDrizzlePlaceRepository } from "./adapters/outbound/drizzle/drizzl
 import { createDrizzleProfileRepository } from "./adapters/outbound/drizzle/drizzle-profile.repository.js";
 import { createRedisHealthCheckRepository } from "./adapters/outbound/redis/redis-health-check.repository.js";
 import { createRedisSessionRepository } from "./adapters/outbound/redis/redis-session.repository.js";
+import { createRedisSurveyBannerDismissalRepository } from "./adapters/outbound/redis/redis-survey-banner-dismissal.repository.js";
 import { makeGetInfoReadinessUseCase } from "./application/use-cases/health/info-readiness.use-case.js";
 import { makeGetInfoStartupUseCase } from "./application/use-cases/health/info-startup.use-case.js";
 import { makeGetOpportunityUseCase } from "./application/use-cases/opportunities/get-opportunity.use-case.js";
@@ -46,6 +48,8 @@ import { makeSearchOpportunitiesUseCase } from "./application/use-cases/opportun
 import { makeGetPlaceDetailUseCase } from "./application/use-cases/places/get-place-detail.use-case.js";
 import { makeSearchPlacesUseCase } from "./application/use-cases/places/search-places.use-case.js";
 import { makeGetOperatorProfileUseCase } from "./application/use-cases/profiles/get-operator-profile.use-case.js";
+import { makeDismissSurveyBannerUseCase } from "./application/use-cases/survey-banner/dismiss-survey-banner.use-case.js";
+import { makeGetSurveyBannerDismissalUseCase } from "./application/use-cases/survey-banner/get-survey-banner-dismissal.use-case.js";
 import { createSessionContextPreHandler } from "./async-local-storage-session-context.js";
 import { parseConfig } from "./config.js";
 import { createDbRouter } from "./routed-clients.js";
@@ -74,6 +78,11 @@ const redisClient = await createResilientRedisClient({
 const redisHealthCheckRepository =
   createRedisHealthCheckRepository(redisClient);
 const sessionStore = createRedisSessionRepository(redisClient);
+const surveyBannerDismissalRepository =
+  createRedisSurveyBannerDismissalRepository(
+    redisClient,
+    config.FIMS_CLIENT_SECRET,
+  );
 const dbHealthCheckRepository = createDrizzleHealthCheckRepository(dbClient);
 const placeRepository = createDrizzlePlaceRepository(dbClient);
 const opportunityRepository = createDrizzleOpportunityRepository(dbClient);
@@ -150,6 +159,11 @@ app.register(async (citizenApp) => {
   mountGetOpportunityHandler(
     citizenApp,
     makeGetOpportunityUseCase(opportunityRepository),
+  );
+  mountSurveyBannerDismissalHandler(
+    citizenApp,
+    makeGetSurveyBannerDismissalUseCase(surveyBannerDismissalRepository),
+    makeDismissSurveyBannerUseCase(surveyBannerDismissalRepository),
   );
 });
 

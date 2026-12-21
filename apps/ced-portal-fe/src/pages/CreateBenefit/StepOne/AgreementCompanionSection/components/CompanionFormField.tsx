@@ -29,7 +29,7 @@ export const CompanionFormField = ({
   const value = useAppSelector(selectFormValueByPath<string | number>(path));
 
   const { error, helperText: errorHelperText } = useCheckRequiredField({
-    value: value != null ? String(value) : value,
+    value,
     required,
     attempted,
   });

@@ -21,6 +21,10 @@ export const selectIsSameConditionsCaregiver = (state: {
   opportunityCreation: OpportunityCreationState;
 }) => !!state.opportunityCreation.caregiverHasSameConditions;
 
+export const selectHasEndDate = (state: {
+  opportunityCreation: OpportunityCreationState;
+}) => !!state.opportunityCreation.hasEndDate;
+
 export const selectOpportunityForm = (state: {
   opportunityCreation: OpportunityCreationState;
 }) => baseSelectOpportunityForm(state);

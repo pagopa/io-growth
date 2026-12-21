@@ -48,6 +48,16 @@ export function AgreementLinkSection() {
               ? 'Inserisci un URL valido (es. https://...)'
               : ''
           }
+          FormHelperTextProps={{
+            sx: {
+              mx: 0,
+              mt: 0.5,
+              fontSize: 12,
+              fontWeight: 'fontWeightRegular',
+              letterSpacing: 0,
+              '&, &.Mui-error': { color: 'text.secondary' },
+            },
+          }}
           disabled={activeLanguage !== 'it'}
           value={benefitUrl}
           onChange={handleOnChange}

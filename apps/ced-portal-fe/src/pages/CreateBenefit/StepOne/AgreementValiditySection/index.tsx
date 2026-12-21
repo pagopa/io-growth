@@ -8,15 +8,19 @@ import {
   Stack,
 } from '@mui/material';
 import { addDays, format } from 'date-fns';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../../hooks';
 import { getAgreementCopy } from '../../../../constants';
 import {
   selectActiveFormLanguage,
   selectDateFrom,
   selectDateTo,
+  selectHasEndDate,
 } from '../../../../features/opportunityCreation/selectors';
-import { setField } from '../../../../features/opportunityCreation/opportunityCreationSlice';
+import {
+  setField,
+  setHasEndDate,
+} from '../../../../features/opportunityCreation/opportunityCreationSlice';
 
 export function AgreementValiditySection({
   attempted,
@@ -25,14 +29,13 @@ export function AgreementValiditySection({
   const dispatch = useAppDispatch();
   const dateFrom = useAppSelector(selectDateFrom);
   const dateTo = useAppSelector(selectDateTo);
-
-  const [hasEndDateLocal, setHasEndDateLocal] = useState(!!dateTo);
+  const hasEndDate = useAppSelector(selectHasEndDate);
 
   useEffect(() => {
     if (dateTo) {
-      setHasEndDateLocal(true);
+      dispatch(setHasEndDate(true));
     }
-  }, [dateTo]);
+  }, [dateTo, dispatch, hasEndDate]);
 
   const activeLanguage = useAppSelector(selectActiveFormLanguage);
   const copy = getAgreementCopy(activeLanguage).additionalSections.validity;
@@ -42,11 +45,12 @@ export function AgreementValiditySection({
   );
 
   const startDateError = attempted && !dateFrom.trim();
+  const endDateError = attempted && hasEndDate && !dateTo.trim();
   const minimumDate = format(addDays(new Date(), 1), 'yyyy-MM-dd');
 
   const handleEndDateToggle = useCallback(
     (checked: boolean) => {
-      setHasEndDateLocal(checked);
+      dispatch(setHasEndDate(checked));
       if (!checked) {
         dispatch(setField({ field: 'dateTo', value: undefined }));
       }
@@ -55,7 +59,7 @@ export function AgreementValiditySection({
   );
 
   const renderEndDateField = useCallback(() => {
-    if (!hasEndDateLocal) {
+    if (!hasEndDate) {
       return <Box sx={{ display: { xs: 'none', sm: 'block' } }} />;
     }
 
@@ -67,6 +71,19 @@ export function AgreementValiditySection({
           disabled={disabledNotLocalizedField}
           fullWidth
           label={copy.endDateLabel}
+          required
+          error={endDateError}
+          helperText={endDateError ? 'Campo obbligatorio' : copy.dateHelperText}
+          FormHelperTextProps={{
+            sx: {
+              mx: 0,
+              mt: 0.5,
+              fontSize: 12,
+              fontWeight: 'fontWeightRegular',
+              letterSpacing: 0,
+              '&, &.Mui-error': { color: 'text.secondary' },
+            },
+          }}
           value={dateTo}
           onChange={(event) =>
             dispatch(
@@ -78,9 +95,6 @@ export function AgreementValiditySection({
           }
           InputLabelProps={{ shrink: true }}
         />
-        <Typography sx={{ mt: 0.5, fontSize: 12, color: 'text.secondary' }}>
-          {copy.dateHelperText}
-        </Typography>
       </Box>
     );
   }, [
@@ -89,7 +103,8 @@ export function AgreementValiditySection({
     dateTo,
     disabledNotLocalizedField,
     dispatch,
-    hasEndDateLocal,
+    endDateError,
+    hasEndDate,
     minimumDate,
   ]);
 
@@ -103,7 +118,7 @@ export function AgreementValiditySection({
 
         <Stack direction="row" alignItems="center" spacing={1}>
           <Switch
-            checked={hasEndDateLocal}
+            checked={hasEndDate}
             disabled={disabledNotLocalizedField}
             onChange={(_, checked) => handleEndDateToggle(checked)}
             inputProps={{ 'aria-label': copy.setEndDateAriaLabel }}
@@ -128,7 +143,19 @@ export function AgreementValiditySection({
               disabled={disabledNotLocalizedField || isStartDateDisabled}
               required
               error={startDateError}
-              helperText={startDateError ? 'Campo obbligatorio' : undefined}
+              helperText={
+                startDateError ? 'Campo obbligatorio' : copy.dateHelperText
+              }
+              FormHelperTextProps={{
+                sx: {
+                  mx: 0,
+                  mt: 0.5,
+                  fontSize: 12,
+                  fontWeight: 'fontWeightRegular',
+                  letterSpacing: 0,
+                  '&, &.Mui-error': { color: 'text.secondary' },
+                },
+              }}
               value={dateFrom}
               onChange={(event) =>
                 dispatch(
@@ -140,9 +167,6 @@ export function AgreementValiditySection({
               }
               InputLabelProps={{ shrink: true }}
             />
-            <Typography sx={{ mt: 0.5, fontSize: 12, color: 'text.secondary' }}>
-              {copy.dateHelperText}
-            </Typography>
           </Box>
 
           {renderEndDateField()}

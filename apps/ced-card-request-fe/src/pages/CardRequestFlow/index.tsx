@@ -309,7 +309,6 @@ export default function CardRequestFlowPage() {
     if (stepRef.current) {
       const isValid = await stepRef.current.validate();
       if (!isValid) return;
-      trackCardRequestEvent('CED_REQUEST_STEP_COMPLETED', {
       const documentContinuation =
         currentStep === 3
           ? getDocumentTypeContinuation(confirmationForm)

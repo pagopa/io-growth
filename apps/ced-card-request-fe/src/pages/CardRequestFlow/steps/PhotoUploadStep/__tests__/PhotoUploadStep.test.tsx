@@ -51,13 +51,12 @@ describe('PhotoUploadStep', () => {
     });
 
     const uploadButton = screen.getByRole('button', {
-      name: 'Aggiungi',
-      exact: true,
+      name: /^Aggiungi$/,
     });
-    const errorId = uploadButton.getAttribute('aria-describedby');
+    const errorId = uploadButton.getAttribute('aria-describedby') ?? '';
 
     expect(uploadButton.getAttribute('aria-invalid')).toBe('true');
-    expect(errorId).toBeTruthy();
+    expect(errorId).not.toBe('');
     expect(document.getElementById(errorId)?.textContent).toContain(
       'Devi caricare una foto per continuare',
     );

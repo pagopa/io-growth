@@ -13,14 +13,10 @@ export default function CardRequestConsentPage() {
   const navigate = useNavigate();
   const theme = useTheme();
 
-  useTrackLandedInPage('CED_CARD_REQUEST_CONSENT');
-  useTrackLandedInPage('CED_REQUEST_CONSENT_DATA_SHARING');
+  useTrackLandedInPage('CED_REQUEST_CONSENT');
 
   const handleContinue = () => {
-    trackCardRequestEvent('CED_CARD_REQUEST_CONSENT_ACCEPTED', {
-      event_type: 'tap',
-    });
-    trackCardRequestEvent('CED_REQUEST_CONSENT_CONFIRMED', {
+    trackCardRequestEvent('CED_REQUEST_CONSENT_ACCEPTED', {
       event_type: 'tap',
     });
     navigate(APP_ROUTES.LOADING);

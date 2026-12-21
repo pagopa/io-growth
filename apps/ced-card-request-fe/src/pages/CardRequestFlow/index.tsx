@@ -84,15 +84,6 @@ const STEP_EVENT_NAMES = [
   'CED_REQUEST_SUMMARY',
 ];
 
-const LEGACY_STEP_EVENT_NAMES = [
-  'CED_CARD_REQUEST_APPLICANT_DATA',
-  'CED_CARD_REQUEST_ADDRESS',
-  'CED_CARD_REQUEST_PHOTO',
-  'CED_CARD_REQUEST_DOCUMENT_TYPE',
-  'CED_CARD_REQUEST_DOCUMENT_UPLOAD',
-  'CED_CARD_REQUEST_SUMMARY',
-];
-
 const stepProperties = (step: number) => ({
   step: getDisplayedStep(step) + 1,
   total_steps: TOTAL_STEPS,
@@ -152,7 +143,7 @@ export default function CardRequestFlowPage() {
   } = useSaveDataByStep(goNextStep);
 
   const handleBack = () => {
-    trackCardRequestEvent('CED_CARD_REQUEST_BACK', {
+    trackCardRequestEvent('CED_REQUEST_BACK', {
       event_type: 'tap',
       ...stepProperties(currentStep),
     });
@@ -183,10 +174,6 @@ export default function CardRequestFlowPage() {
     }
 
     trackCardRequestEvent(STEP_EVENT_NAMES[currentStep], {
-      event_type: 'screen_view',
-      ...stepProperties(currentStep),
-    });
-    trackCardRequestEvent(LEGACY_STEP_EVENT_NAMES[currentStep], {
       event_type: 'screen_view',
       ...stepProperties(currentStep),
     });
@@ -369,7 +356,7 @@ export default function CardRequestFlowPage() {
   };
 
   const handleSubmit = async () => {
-    trackCardRequestEvent('CED_CARD_REQUEST_SUBMIT', {
+    trackCardRequestEvent('CED_REQUEST_SUBMIT', {
       event_type: 'tap',
       ...stepProperties(currentStep),
     });
@@ -447,7 +434,7 @@ export default function CardRequestFlowPage() {
             onClick={
               cancelLabel === 'Salva bozza'
                 ? () => {
-                    trackCardRequestEvent('CED_CARD_REQUEST_RESUME_LATER', {
+                    trackCardRequestEvent('CED_REQUEST_RESUME_LATER', {
                       event_type: 'tap',
                       ...stepProperties(currentStep),
                     });

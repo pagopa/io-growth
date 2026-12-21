@@ -18,11 +18,9 @@ export default function CardRequestInfoPage() {
   const navigate = useNavigate();
   const theme = useTheme();
 
-  useTrackLandedInPage('CED_CARD_REQUEST_INFO');
-  useTrackLandedInPage('CED_REQUEST_HOMEPAGE');
+  useTrackLandedInPage('CED_REQUEST_INFO');
 
   const handleContinue = () => {
-    trackCardRequestEvent('CED_CARD_REQUEST_START', { event_type: 'tap' });
     trackCardRequestEvent('CED_REQUEST_START', { event_type: 'tap' });
     navigate(APP_ROUTES.CONSENT);
   };
@@ -109,7 +107,9 @@ export default function CardRequestInfoPage() {
           fullWidth
           variant="text"
           onClick={() => {
-            trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' });
+            trackCardRequestEvent('CED_REQUEST_EXIT', {
+              event_type: 'tap',
+            });
             window.location.replace('iossoapi://cancel');
           }}
           sx={{

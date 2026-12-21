@@ -1,17 +1,25 @@
 import { HeaderAccount, HeaderProduct } from '@pagopa/mui-italia';
 import { Box, Container } from '@mui/material';
 import { Outlet } from 'react-router-dom';
-import { LegalFooter } from '../../components';
+import { Footer, LegalFooter } from '../../components';
 import { productsList } from '../../components/PageHeader/constants';
 import { accountRootLink } from '../../components/TopUtilityBar/constants';
 
-export function PublicLayout() {
+interface PublicLayoutProps {
+  bgcolor?: string;
+  showFooterLinks?: boolean;
+}
+
+export function PublicLayout({
+  bgcolor = 'background.paper',
+  showFooterLinks = false,
+}: Readonly<PublicLayoutProps>) {
   return (
     <Box
       sx={{
         height: '100dvh',
         overflowY: 'auto',
-        bgcolor: 'background.paper',
+        bgcolor,
         color: 'text.primary',
         display: 'flex',
         flexDirection: 'column',
@@ -29,7 +37,7 @@ export function PublicLayout() {
       <Container component="main" maxWidth="lg" sx={{ flex: 1, py: 4 }}>
         <Outlet />
       </Container>
-      <LegalFooter />
+      {showFooterLinks ? <Footer /> : <LegalFooter />}
     </Box>
   );
 }

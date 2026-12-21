@@ -10,9 +10,9 @@ const tribunalProvince = {
 
 const addressProvince = {
   required: true,
-  maxLength: 3,
-  pattern: /^[A-Za-z]{2,3}$/,
-  patternMessage: 'Inserisci la sigla di 2 o 3 lettere (es. RM)',
+  maxLength: 2,
+  pattern: /^[A-Za-z]{2}$/,
+  patternMessage: 'Inserisci la sigla di 2 lettere (es. RM)',
 };
 
 describe('getFieldError', () => {
@@ -21,7 +21,7 @@ describe('getFieldError', () => {
       'Inserisci la sigla di 2 lettere (es. RM)',
     );
     expect(getFieldError({ value: '01', rules: addressProvince })).toBe(
-      'Inserisci la sigla di 2 o 3 lettere (es. RM)',
+      'Inserisci la sigla di 2 lettere (es. RM)',
     );
   });
 
@@ -30,8 +30,14 @@ describe('getFieldError', () => {
       getFieldError({ value: 'RM', rules: tribunalProvince }),
     ).toBeUndefined();
     expect(
-      getFieldError({ value: 'ROM', rules: addressProvince }),
+      getFieldError({ value: 'RM', rules: addressProvince }),
     ).toBeUndefined();
+  });
+
+  it('rejects a three-letter address province code', () => {
+    expect(getFieldError({ value: 'ROM', rules: addressProvince })).toBe(
+      'Massimo 2 caratteri',
+    );
   });
 
   it('uses the length message when the code is longer than maxLength', () => {

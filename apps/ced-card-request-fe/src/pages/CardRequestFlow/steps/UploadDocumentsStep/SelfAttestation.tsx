@@ -4,12 +4,13 @@ import { Box, FormControl } from '@mui/material';
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { CompanionAvailabilityRadioGroup } from './CompanionAvailabilityRadioGroup';
 import { AppDatePicker, AppSelect, AppTextField } from '../../../../components';
-import { useAttestationDataForm, validateAttestationField } from './constants';
+import { useAttestationDataForm } from './constants';
 import type { StepRef } from '../../types';
 import { useToast } from '../../../../contexts';
 import { makeSelectConfirmationField } from '../../../../features/confirmation/reducer';
 import { useAppSelector } from '../../../../hooks';
 import { trackCardRequestEvent } from '../../../../mixpanel/trackEvent';
+import { useStepValidation } from '../../hooks/useStepValidation';
 
 export const SelfAttestation = forwardRef<StepRef>(
   function SelfAttestation(_, ref) {
@@ -19,30 +20,23 @@ export const SelfAttestation = forwardRef<StepRef>(
       'dirittoAccompagnatore',
     );
     const [companionError, setCompanionError] = useState<string>();
+    const {
+      errors,
+      validate: validateFields,
+      resetFieldError,
+    } = useStepValidation(attestationForm);
 
     useImperativeHandle(ref, () => ({
       validate: () => {
-        for (const item of attestationForm) {
-          const error = validateAttestationField(
-            item.value,
-            item.field,
-            item.rules,
-          );
-          if (error) {
-            showToast('Completa le informazioni per continuare', 'error');
-            trackCardRequestEvent('CED_REQUEST_DOCUMENT_REQUIRED_ERROR', {
-              event_category: 'KO',
-              event_type: 'screen_view',
-            });
-            return false;
-          }
-        }
-
-        if (
+        const fieldsValid = validateFields();
+        const companionMissing =
           selectedCompanionValue === null ||
-          selectedCompanionValue === undefined
-        ) {
-          setCompanionError('* Campo obbligatorio');
+          selectedCompanionValue === undefined;
+        setCompanionError(
+          companionMissing ? '* Campo obbligatorio' : undefined,
+        );
+
+        if (!fieldsValid || companionMissing) {
           showToast('Completa le informazioni per continuare', 'error');
           trackCardRequestEvent('CED_REQUEST_DOCUMENT_REQUIRED_ERROR', {
             event_category: 'KO',
@@ -51,7 +45,6 @@ export const SelfAttestation = forwardRef<StepRef>(
           return false;
         }
 
-        setCompanionError(undefined);
         return true;
       },
     }));
@@ -68,8 +61,10 @@ export const SelfAttestation = forwardRef<StepRef>(
           <Box sx={{ display: 'grid', gap: 2.25 }}>
             {attestationForm.map(
               ({ field, type, rules, onChange, ...rest }) => {
+                const error = errors[field];
                 const handleChange = (e: { target: { value: unknown } }) => {
                   onChange(e);
+                  resetFieldError(field);
                 };
                 if (type === 'date') {
                   return (
@@ -77,6 +72,8 @@ export const SelfAttestation = forwardRef<StepRef>(
                       key={field}
                       required={rules?.required}
                       onChange={(value) => handleChange({ target: { value } })}
+                      error={!!error}
+                      helperText={error}
                       {...rest}
                     />
                   );
@@ -87,6 +84,8 @@ export const SelfAttestation = forwardRef<StepRef>(
                       key={field}
                       required={rules?.required}
                       onChange={handleChange}
+                      error={!!error}
+                      helperText={error}
                       {...rest}
                     />
                   );
@@ -96,7 +95,12 @@ export const SelfAttestation = forwardRef<StepRef>(
                     key={field}
                     required={rules?.required}
                     onChange={handleChange}
+                    error={!!error}
+                    helperText={error}
                     {...rest}
+                    {...(rules?.maxLength !== undefined && {
+                      inputProps: { maxLength: rules.maxLength },
+                    })}
                   />
                 );
               },

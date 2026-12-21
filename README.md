@@ -16,7 +16,9 @@ The preferred way to setup your development environment is to use [Devcontainer]
 3. Open the project root folder and select `Dev Containers: Reopen in Container` from the command palette
 4. Visual Studio Code will build the devcontainer image and then open the project inside the container, with all the needed tools and extension configured
 
-If you are on Windows and your network performs HTTPS inspection, Rancher Desktop can already trust the Windows root store while the Linux build used by Dev Container features still does not. In that case the build can fail with errors like `dev-container-features/pre-commit_0 ... exit code: 60`.
+After rebuilding the container, run `pre-commit install` from the repository root to point the Git hook at the container's Python environment.
+
+If you are on Windows and your network performs HTTPS inspection, Rancher Desktop can already trust the Windows root store while the Linux build used by Dev Container features still does not. In that case the build can fail with certificate errors.
 
 Automatic certificate export:
 
@@ -63,7 +65,7 @@ This project uses Node.js **24.22.1 (LTS)**, pinned in `.node-version`, and spec
 - [tfenv](https://github.com/tfutils/tfenv) - Terraform version manager
 - [terraform-docs](https://terraform-docs.io/user-guide/installation/) - Generate Terraform modules documentation in various formats
 - [tflint](https://github.com/terraform-linters/tflint) - A Pluggable Terraform Linter
-- [pre-commit](https://pre-commit.com/) - A framework for managing and maintaining multi-language pre-commit hooks
+- [pre-commit](https://pre-commit.com/) (3.2.0 or newer) - A framework for managing and maintaining multi-language pre-commit hooks
 
 2. Install `node` at the right version used by this project
 

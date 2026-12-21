@@ -1,4 +1,5 @@
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 // Mixpanel initialised with an empty token crashes the app in production (ENGQATM-1083).
@@ -18,6 +19,9 @@ export default defineConfig({
   plugins: [react(), requireAnalyticsToken()],
   resolve: {
     dedupe: ['react', 'react-dom', '@mui/material', '@mui/system'],
+  },
+  test: {
+    server: { deps: { inline: ['@pagopa/mui-italia'] } },
   },
   server: {
     proxy: {

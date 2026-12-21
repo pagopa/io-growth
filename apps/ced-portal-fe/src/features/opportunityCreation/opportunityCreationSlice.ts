@@ -162,6 +162,7 @@ export const {
   setActiveLanguage,
   setCaregiverEnabled,
   setCaregiverHasSameConditions,
+  setHasEndDate,
 
   cloneOwnerBenefitToCompanion,
   setField,

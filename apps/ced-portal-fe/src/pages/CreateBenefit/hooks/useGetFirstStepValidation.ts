@@ -2,6 +2,7 @@ import { BenefitRequest } from '../../../generated/model';
 import {
   baseSelectOpportunityForm,
   selectEnabledCaregiver,
+  selectHasEndDate,
 } from '../../../features/opportunityCreation/selectors';
 import { useAppSelector } from '../../../hooks';
 import { isValidHttpsUrl } from '../../../utils';
@@ -10,6 +11,7 @@ import { isPercentageDiscountOutOfRange } from '../utils/benefitValue';
 export const useGetFirstStepValidation = () => {
   const opportunityForm = useAppSelector(baseSelectOpportunityForm);
   const caregiverEnabled = useAppSelector(selectEnabledCaregiver);
+  const hasEndDate = useAppSelector(selectHasEndDate);
 
   const {
     localizedMetadata,
@@ -64,7 +66,9 @@ export const useGetFirstStepValidation = () => {
     : true;
 
   const validateDates =
-    !!dateFrom && !!dateTo ? new Date(dateFrom) < new Date(dateTo) : !!dateFrom;
+    !!dateFrom && !!dateTo
+      ? new Date(dateFrom) < new Date(dateTo)
+      : !!dateFrom && !hasEndDate;
 
   const validateUrl = !url || isValidHttpsUrl(url);
 

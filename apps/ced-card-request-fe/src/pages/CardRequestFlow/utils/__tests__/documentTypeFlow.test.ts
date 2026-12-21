@@ -4,6 +4,7 @@ import type { ConfermaDomandaRequest } from '../../../../generated/model';
 import type { DocumentTypeFormState } from '../../../../features/confirmation/reducer';
 
 import {
+  getDocumentTypeContinuation,
   getNextStepAfterDocumentType,
   getPreviousStepBeforeSummary,
   validateDocumentTypeForm,
@@ -71,4 +72,28 @@ describe('document type step navigation', () => {
       expect(getPreviousStepBeforeSummary(value)).toBe(3);
     },
   );
+
+  it('blocks continuation when there is no Italian disability document', () => {
+    expect(
+      getDocumentTypeContinuation({ ...confirmation(null), hasDoc: 'no' }),
+    ).toBe('missing-document');
+  });
+
+  it.each([1, 2, 3])(
+    'continues to the upload step for document type %s',
+    (documentType) => {
+      expect(
+        getDocumentTypeContinuation({
+          ...confirmation(documentType),
+          hasDoc: 'yes',
+        }),
+      ).toBe(4);
+    },
+  );
+
+  it('keeps the summary step when the document type is null and an Italian document exists', () => {
+    expect(
+      getDocumentTypeContinuation({ ...confirmation(null), hasDoc: 'yes' }),
+    ).toBe(5);
+  });
 });

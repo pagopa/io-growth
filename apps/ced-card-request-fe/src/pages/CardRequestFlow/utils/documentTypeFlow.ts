@@ -36,6 +36,14 @@ export const getNextStepAfterDocumentType = (
   return SUMMARY_STEP_INDEX;
 };
 
+export const getDocumentTypeContinuation = (
+  confirmation: ConfermaDomandaRequest & Pick<DocumentTypeFormState, 'hasDoc'>,
+) => {
+  if (confirmation.hasDoc === 'no') return 'missing-document' as const;
+
+  return getNextStepAfterDocumentType(confirmation);
+};
+
 export const getPreviousStepBeforeSummary = (
   confirmation: ConfermaDomandaRequest,
 ) => {

@@ -35,7 +35,7 @@ export function AgreementValiditySection({
     if (dateTo) {
       dispatch(setHasEndDate(true));
     }
-  }, [dateTo, dispatch]);
+  }, [dateTo, dispatch, hasEndDate]);
 
   const activeLanguage = useAppSelector(selectActiveFormLanguage);
   const copy = getAgreementCopy(activeLanguage).additionalSections.validity;

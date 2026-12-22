@@ -265,6 +265,7 @@ export const PhotoUploadStep = forwardRef<StepRef, PhotoUploadProps>(
             variant="contained"
             onClick={() => fileInputRef.current?.click()}
             data-invalid={!!error || undefined}
+            aria-invalid={!!error || undefined}
             aria-describedby={error ? errorId : undefined}
             sx={{
               bgcolor: theme.palette.common.primaryButton,

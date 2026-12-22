@@ -55,9 +55,11 @@ export const AppSelect = ({
   const shrink = open || hasValue;
   const invalidSelectDisplayProps: HTMLAttributes<HTMLDivElement> & {
     'data-invalid'?: boolean;
+    'aria-invalid'?: boolean;
   } = {
     ...SelectDisplayProps,
     'data-invalid': error || undefined,
+    'aria-invalid': error || undefined,
   };
 
   const renderOptions = useCallback(() => {

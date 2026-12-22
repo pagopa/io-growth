@@ -192,7 +192,19 @@ export default function GenericError({
 
   const handleClose = useCallback(() => {
     if (!onClose) {
-      trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' });
+      trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' }, () =>
+        closeError({
+          onClose,
+          retry: Boolean(errorState?.retry),
+          localBrowser:
+            import.meta.env.DEV &&
+            import.meta.env.VITE_LOCAL_BROWSER_CLOSE_TO_HOME === 'true',
+          goHome: () => navigate(APP_ROUTES.HOME, { replace: true }),
+          goBack: () => navigate(-1),
+          closeWebview: () => window.location.replace('iossoapi://cancel'),
+        }),
+      );
+      return;
     }
     closeError({
       onClose,

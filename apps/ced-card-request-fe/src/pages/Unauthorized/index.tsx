@@ -4,6 +4,7 @@ import { Body, VSpacer } from '@pagopa/io-core-ui';
 import { useLocation } from 'react-router-dom';
 import { FlowNotice } from '../../components/FlowNotice';
 import { useAppSelector } from '../../hooks';
+import { trackCardRequestEvent } from '../../mixpanel/trackEvent';
 import { useTrackErrorEvent } from '../../mixpanel/useTrackErrorEvent';
 
 const Unauthorized = () => {
@@ -37,7 +38,11 @@ const Unauthorized = () => {
     >
       <Button
         variant="contained"
-        onClick={() => window.location.replace('iossoapi://cancel')}
+        onClick={() =>
+          trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' }, () =>
+            window.location.replace('iossoapi://cancel'),
+          )
+        }
       >
         Chiudi
       </Button>

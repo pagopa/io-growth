@@ -59,7 +59,11 @@ export default function RequestPending() {
       ) : null}
       <Button
         variant="text"
-        onClick={() => window.location.replace('iossoapi://cancel')}
+        onClick={() =>
+          trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' }, () =>
+            window.location.replace('iossoapi://cancel'),
+          )
+        }
       >
         Chiudi
       </Button>

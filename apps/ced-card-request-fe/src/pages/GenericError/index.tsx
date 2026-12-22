@@ -87,26 +87,35 @@ export default function GenericError({
     [resolvedErrorCode],
   );
 
-  useTrackErrorEvent('CED_REQUEST_ERROR', true, {
+  const specificRequestErrorScreenEvent = useMemo(
+    () => getRequestErrorScreenEvent(resolvedErrorCodes),
+    [resolvedErrorCodes],
+  );
+  const errorCodesForTracking = resolvedErrorCodes.map(String).join(',');
+
+  useTrackErrorEvent('CED_REQUEST_ERROR', !specificRequestErrorScreenEvent, {
     event_category: 'KO',
-    error_codes: resolvedErrorCodes.map(String).join(','),
+    reason: errorCodesForTracking,
   });
 
   const requestErrorScreenEvent = useMemo(
     () =>
-      getRequestErrorScreenEvent(resolvedErrorCodes) ??
+      specificRequestErrorScreenEvent ??
       (fallbackRequestErrorEventName
         ? { eventName: fallbackRequestErrorEventName }
         : undefined),
-    [resolvedErrorCodes, fallbackRequestErrorEventName],
+    [specificRequestErrorScreenEvent, fallbackRequestErrorEventName],
   );
 
   useTrackLandedInPage(
     requestErrorScreenEvent?.eventName ?? '',
     {
       event_category: 'KO',
-      ...(requestErrorScreenEvent?.reason
-        ? { reason: requestErrorScreenEvent.reason }
+      ...(resolvedErrorCodes.length
+        ? {
+            reason:
+              specificRequestErrorScreenEvent?.reason ?? errorCodesForTracking,
+          }
         : {}),
     },
     requestErrorScreenEvent !== undefined,
@@ -192,7 +201,19 @@ export default function GenericError({
 
   const handleClose = useCallback(() => {
     if (!onClose) {
-      trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' });
+      trackCardRequestEvent('CED_REQUEST_EXIT', { event_type: 'tap' }, () =>
+        closeError({
+          onClose,
+          retry: Boolean(errorState?.retry),
+          localBrowser:
+            import.meta.env.DEV &&
+            import.meta.env.VITE_LOCAL_BROWSER_CLOSE_TO_HOME === 'true',
+          goHome: () => navigate(APP_ROUTES.HOME, { replace: true }),
+          goBack: () => navigate(-1),
+          closeWebview: () => window.location.replace('iossoapi://cancel'),
+        }),
+      );
+      return;
     }
     closeError({
       onClose,

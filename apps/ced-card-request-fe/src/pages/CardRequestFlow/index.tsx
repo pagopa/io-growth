@@ -155,7 +155,8 @@ export default function CardRequestFlowPage() {
     isPhotoError ||
     isConfirmError ||
     chooseDraft ||
-    draftSaved
+    draftSaved ||
+    missingItalianDocument
       ? null
       : currentStep;
 

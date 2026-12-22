@@ -317,7 +317,7 @@ export default function CardRequestFlowPage() {
         setMissingItalianDocument(true);
         return;
       }
-      trackCardRequestEvent('CED_CARD_REQUEST_STEP_COMPLETED', {
+      trackCardRequestEvent('CED_REQUEST_STEP_COMPLETED', {
         event_type: 'tap',
         ...stepProperties(currentStep),
       });

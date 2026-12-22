@@ -11,6 +11,7 @@ import { z } from "zod";
 import type { UploadPhotoUseCase } from "../../../../application/use-cases/image/upload-photo.use-case.js";
 
 import { CardRequestSessionSchema } from "../auth/session.js";
+import { cardApplicationResponseOptions } from "../card-application-response.js";
 import {
   UploadPhotoBody,
   UploadPhotoResponse,
@@ -52,7 +53,7 @@ export const mountUploadPhotoHandler = (
     createHttpHandler(
       useCase,
       uploadPhotoValidator,
-      { successCode: 200 },
+      cardApplicationResponseOptions,
       uploadPhotoFormatter,
     ),
   );

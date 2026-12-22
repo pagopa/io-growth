@@ -18,6 +18,8 @@ import {
   FiscalCodeSchema,
   IdLavorazioneSchema,
 } from "../../../domain/entities/card-application.js";
+import { CardApplicationUpstreamError } from "../../../domain/errors/card-application-upstream.error.js";
+import { recordUpstreamFailure } from "../utils/record-upstream-failure.js";
 import { validateUseCaseInput } from "../utils/validate-use-case-input.js";
 
 export const UploadPhotoInputSchema = z.object({
@@ -191,6 +193,15 @@ export const makeUploadPhotoUseCase =
     if (uploadResult.isErr()) {
       const error = uploadResult.error;
 
+      if (error instanceof CardApplicationUpstreamError) {
+        return recordUpstreamFailure(
+          supportRecordRepository,
+          persistedIntent,
+          "photo",
+          pendingPhotoStep,
+          error,
+        );
+      }
       if (error instanceof ValidationError) {
         // INPS rejected the photo: mark the step FAILED (best-effort — the
         // 400 must reach the FE regardless of whether this write succeeds).

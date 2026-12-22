@@ -20,6 +20,8 @@ import {
   GenderSchema,
 } from "../../../domain/entities/card-application.js";
 import { createEmptySupportRecord } from "../../../domain/entities/support-record.js";
+import { CardApplicationUpstreamError } from "../../../domain/errors/card-application-upstream.error.js";
+import { recordUpstreamFailure } from "../utils/record-upstream-failure.js";
 import { validateUseCaseInput } from "../utils/validate-use-case-input.js";
 
 export const CreateDraftInputSchema = z.object({
@@ -229,6 +231,15 @@ export const makeCreateDraftUseCase =
 
     if (createResult.isErr()) {
       const error = createResult.error;
+      if (error instanceof CardApplicationUpstreamError) {
+        return recordUpstreamFailure(
+          supportRecordRepository,
+          persistedIntent,
+          "draft",
+          pendingDraftStep,
+          error,
+        );
+      }
       if (error instanceof ValidationError) {
         // INPS rejected the data: mark the step FAILED (best-effort — the
         // 400 must reach the FE regardless of whether this write succeeds).

@@ -14,6 +14,7 @@ import type {
 } from "../../../../application/use-cases/request/create-draft.use-case.js";
 
 import { CardRequestSessionSchema } from "../auth/session.js";
+import { cardApplicationResponseOptions } from "../card-application-response.js";
 import {
   CreateNewApplicationBody,
   CreateNewApplicationResponse,
@@ -55,7 +56,7 @@ export const mountCreateDraftHandler = (
     createHttpHandler(
       useCase,
       createDraftValidator,
-      { successCode: 200 },
+      cardApplicationResponseOptions,
       createDraftFormatter,
     ),
   );

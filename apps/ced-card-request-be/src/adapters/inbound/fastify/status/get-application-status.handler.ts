@@ -9,6 +9,7 @@ import {
 import type { CheckRequestUseCase } from "../../../../application/use-cases/status/check-request.use-case.js";
 
 import { CardRequestSessionSchema } from "../auth/session.js";
+import { cardApplicationResponseOptions } from "../card-application-response.js";
 
 const getApplicationStatusValidator = withSession(
   CardRequestSessionSchema,
@@ -26,8 +27,10 @@ export const mountGetApplicationStatusHandler = (
 ) => {
   fastify.get(
     "/api/status",
-    createHttpHandler(useCase, getApplicationStatusValidator, {
-      successCode: 200,
-    }),
+    createHttpHandler(
+      useCase,
+      getApplicationStatusValidator,
+      cardApplicationResponseOptions,
+    ),
   );
 };

@@ -204,13 +204,13 @@ paths:
         "400":
           description:
             INPS business/logic error (e.g., Active Card, foreign residence,
-            Codes 700, 212-214)
+            Codes 700, 212-214), or INPS HTTP 500 (SYSTEM_ERROR, code 500).
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "500":
-          description: BFF or INPS internal error (e.g., Code 100)
+          description: Internal BFF error or other unhandled upstream failure.
           content:
             application/json:
               schema:
@@ -264,13 +264,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "400":
-          description: INPS data validation error (Codes 200-315)
+          description: INPS data validation error (Codes 200-315), or INPS HTTP 500 (SYSTEM_ERROR, code 500).
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "500":
-          description: BFF or INPS internal error (Code 100)
+          description: Internal BFF error or other unhandled upstream failure.
           content:
             application/json:
               schema:
@@ -318,13 +318,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "400":
-          description: Photo validation or state inconsistency error (Codes 900-911, 115)
+          description: Photo validation or state inconsistency error (Codes 900-911, 115), or INPS HTTP 500 (SYSTEM_ERROR, code 500).
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "500":
-          description: BFF or INPS internal error (Code 100)
+          description: Internal BFF error or other unhandled upstream failure.
           content:
             application/json:
               schema:
@@ -379,13 +379,13 @@ paths:
         "400":
           description:
             Documentation validation or state inconsistency error (Codes
-            400-409, 114, 115)
+            400-409, 114, 115), or INPS HTTP 500 (SYSTEM_ERROR, code 500).
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "500":
-          description: BFF or INPS internal error (Code 100)
+          description: Internal BFF error or other unhandled upstream failure.
           content:
             application/json:
               schema:
@@ -419,7 +419,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/DraftDataResponse"
         "400":
-          description: INPS validation / state error (Codes 100-115)
+          description: INPS validation / state error (Codes 100-115), or INPS HTTP 500 (SYSTEM_ERROR, code 500).
           content:
             application/json:
               schema:
@@ -431,7 +431,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "500":
-          description: BFF or INPS internal error (Code 100)
+          description: Internal BFF error or other unhandled upstream failure.
           content:
             application/json:
               schema:
@@ -624,7 +624,7 @@ components:
       properties:
         errorCode:
           type: string
-          description: Original INPS error code (e.g., 700, 212, 903).
+          description: INPS error code (e.g., 700, 212, 903), or "500" for a mapped INPS HTTP 500.
         description:
           type: string
           description: Human-readable error message.

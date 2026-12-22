@@ -318,6 +318,7 @@ export const UploadDisabilityDocument = forwardRef<StepRef>(
             variant="contained"
             onClick={() => fileInputRef.current?.click()}
             data-invalid={!!validationError || undefined}
+            aria-invalid={!!validationError || undefined}
             aria-describedby={validationError ? errorId : undefined}
             sx={{
               bgcolor: theme.palette.common.primaryButton,

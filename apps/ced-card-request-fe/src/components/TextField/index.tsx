@@ -21,6 +21,7 @@ export const AppTextField = ({
       inputProps={{
         ...inputProps,
         'data-invalid': error || undefined,
+        'aria-invalid': error || undefined,
       }}
       sx={{
         ...sx,

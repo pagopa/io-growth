@@ -56,6 +56,7 @@ describe('PhotoUploadStep', () => {
     const errorId = uploadButton.getAttribute('aria-describedby') ?? '';
 
     expect(uploadButton.getAttribute('data-invalid')).toBe('true');
+    expect(uploadButton.getAttribute('aria-invalid')).toBe('true');
     expect(errorId).not.toBe('');
     expect(document.getElementById(errorId)?.textContent).toContain(
       'Devi caricare una foto per continuare',

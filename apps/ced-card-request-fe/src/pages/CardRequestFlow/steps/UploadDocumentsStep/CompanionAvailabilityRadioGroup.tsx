@@ -50,6 +50,7 @@ export const CompanionAvailabilityRadioGroup = ({
       <RadioGroup
         aria-labelledby={titleId}
         data-invalid={hasError || undefined}
+        aria-invalid={hasError || undefined}
         aria-required="true"
         aria-describedby={hasError ? errorId : undefined}
         name="dirittoAccompagnatore"

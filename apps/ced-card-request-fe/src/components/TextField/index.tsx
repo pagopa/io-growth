@@ -10,6 +10,7 @@ export const AppTextField = ({
   fullWidth = true,
   error,
   InputProps,
+  inputProps,
   hideErrorIcon,
   ...props
 }: AppTextFieldProps) => {
@@ -17,6 +18,10 @@ export const AppTextField = ({
     <TextField
       fullWidth={fullWidth}
       error={error}
+      inputProps={{
+        ...inputProps,
+        'data-invalid': error || undefined,
+      }}
       sx={{
         ...sx,
         ...(error && {

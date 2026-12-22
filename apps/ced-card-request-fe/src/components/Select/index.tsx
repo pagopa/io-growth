@@ -1,5 +1,5 @@
 import { useCallback, useId, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import {
   FormControl,
   FormHelperText,
@@ -53,6 +53,12 @@ export const AppSelect = ({
     ? currentValue.length > 0
     : currentValue !== '';
   const shrink = open || hasValue;
+  const invalidSelectDisplayProps: HTMLAttributes<HTMLDivElement> & {
+    'data-invalid'?: boolean;
+  } = {
+    ...SelectDisplayProps,
+    'data-invalid': error || undefined,
+  };
 
   const renderOptions = useCallback(() => {
     const renderItem = (params: {
@@ -105,8 +111,7 @@ export const AppSelect = ({
             .join(' ') || undefined
         }
         SelectDisplayProps={{
-          ...SelectDisplayProps,
-          'aria-invalid': error || undefined,
+          ...invalidSelectDisplayProps,
         }}
         value={isControlled ? value : undefined}
         defaultValue={isControlled ? undefined : defaultValue}

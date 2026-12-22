@@ -1,6 +1,6 @@
 import { Box, useTheme } from '@mui/material';
 import type { SvgIconComponent } from '@mui/icons-material';
-import { Body, Title, VSpacer } from '@pagopa/io-core-ui';
+import { Body, VSpacer } from '@pagopa/io-core-ui';
 import { useEffect, useRef, type ReactNode } from 'react';
 
 interface Props {
@@ -97,7 +97,7 @@ export function FlowNotice({ icon, title, description, children }: Props) {
   return (
     <NoticeLayout>
       <NoticeIcon icon={icon} />
-      <Title variant="MD" text={title} />
+      <FocusedNoticeTitle text={title} />
       <VSpacer size={8} />
       {typeof description === 'string' ? (
         <Body>{description}</Body>

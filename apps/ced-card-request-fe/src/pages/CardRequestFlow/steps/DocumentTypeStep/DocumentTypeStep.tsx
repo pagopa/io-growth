@@ -98,7 +98,7 @@ function RadioCard({
       >
         <AppRadioList
           aria-labelledby={titleId}
-          aria-invalid={!!error || undefined}
+          data-invalid={!!error || undefined}
           aria-describedby={error ? errorId : undefined}
           value={value}
           options={options}

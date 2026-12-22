@@ -12,7 +12,7 @@ describe('getInvalidFocusTarget', () => {
       </h3>
       <div
         role="radiogroup"
-        aria-invalid="true"
+        data-invalid="true"
         aria-labelledby="question"
         aria-describedby="error"
       >
@@ -33,7 +33,7 @@ describe('getInvalidFocusTarget', () => {
 
   it('keeps focus on a non-radio invalid field', () => {
     const stepFields = document.createElement('div');
-    stepFields.innerHTML = '<input aria-invalid="true" />';
+    stepFields.innerHTML = '<input data-invalid="true" />';
     const invalidField = stepFields.querySelector('input');
 
     expect(getInvalidFocusTarget(stepFields)).toBe(invalidField);

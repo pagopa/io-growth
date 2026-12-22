@@ -15,6 +15,7 @@ import { BenefitDetailsSection } from './components/BenefitDetailsSection';
 import { getAgreementCopy } from '../../../../constants';
 import {
   selectActiveFormLanguage,
+  selectBeneficiaryBenefit,
   selectEnabledCaregiver,
   selectIsSameConditionsCaregiver,
 } from '../../../../features/opportunityCreation/selectors';
@@ -42,6 +43,7 @@ export const AgreementCompanionSection = ({
     getAgreementCopy(activeLanguage).additionalSections.companion;
 
   const isEnabled = useAppSelector(selectEnabledCaregiver);
+  const beneficiaryBenefit = useAppSelector(selectBeneficiaryBenefit);
 
   const handleToggleCompanionBenefit = useCallback(
     (checked: boolean) => {
@@ -54,7 +56,7 @@ export const AgreementCompanionSection = ({
     if (isEnabled && isSameAsOwner) {
       dispatch(cloneOwnerBenefitToCompanion());
     }
-  }, [dispatch, isEnabled, isSameAsOwner]);
+  }, [dispatch, isEnabled, isSameAsOwner, beneficiaryBenefit]);
 
   return (
     <Paper elevation={0} sx={{ borderRadius: 2.5, p: { xs: 2, md: 3 } }}>

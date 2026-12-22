@@ -20,6 +20,7 @@ import type {
 import type { RecuperoDatiDomandaResponse } from "../../generated/model/index.js";
 
 import { createCustomFetch } from "../../client.js";
+import { UpstreamInternalServerError } from "../../domain/errors.js";
 import {
   getCheckDomandaUrl,
   getConfermaDomandaUrl,
@@ -44,6 +45,15 @@ const post = <T>(
   });
 
 const OFFSET_LESS_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/;
+
+const unexpectedStatus = (operation: string, status: number) => {
+  const message = `${operation} failed with status ${String(status)}`;
+  return err(
+    status === 500
+      ? new UpstreamInternalServerError(message)
+      : new GenericError(message),
+  );
+};
 
 // FIX: TODO: INPS currently omits the RFC 3339 offset declared by its OpenAPI
 // contract. Remove this adapter compatibility workaround once the upstream
@@ -99,11 +109,7 @@ const createSubmissionOperations = (
         );
       if (response.status === 404)
         return err(new NotFoundError("domanda", JSON.stringify(response.data)));
-      return err(
-        new GenericError(
-          `checkDomanda failed with status ${String(response.status)}`,
-        ),
-      );
+      return unexpectedStatus("checkDomanda", response.status);
     } catch (error) {
       return err(new GenericError(`checkDomanda failed: ${String(error)}`));
     }
@@ -126,11 +132,7 @@ const createSubmissionOperations = (
         );
       if (response.status === 404)
         return err(new NotFoundError("domanda", JSON.stringify(response.data)));
-      return err(
-        new GenericError(
-          `confermaDomanda failed with status ${String(response.status)}`,
-        ),
-      );
+      return unexpectedStatus("confermaDomanda", response.status);
     } catch (error) {
       return err(new GenericError(`confermaDomanda failed: ${String(error)}`));
     }
@@ -153,11 +155,7 @@ const createSubmissionOperations = (
         );
       if (response.status === 404)
         return err(new NotFoundError("domanda", JSON.stringify(response.data)));
-      return err(
-        new GenericError(
-          `fornisciFoto failed with status ${String(response.status)}`,
-        ),
-      );
+      return unexpectedStatus("fornisciFoto", response.status);
     } catch (error) {
       return err(new GenericError(`fornisciFoto failed: ${String(error)}`));
     }
@@ -180,11 +178,7 @@ const createSubmissionOperations = (
         );
       if (response.status === 404)
         return err(new NotFoundError("domanda", JSON.stringify(response.data)));
-      return err(
-        new GenericError(
-          `nuovaDomandaInBozza failed with status ${String(response.status)}`,
-        ),
-      );
+      return unexpectedStatus("nuovaDomandaInBozza", response.status);
     } catch (error) {
       return err(
         new GenericError(`nuovaDomandaInBozza failed: ${String(error)}`),
@@ -219,11 +213,7 @@ const createQueryOperations = (
         );
       if (response.status === 404)
         return err(new NotFoundError("domanda", JSON.stringify(response.data)));
-      return err(
-        new GenericError(
-          `recuperoDatiDomanda failed with status ${String(response.status)}`,
-        ),
-      );
+      return unexpectedStatus("recuperoDatiDomanda", response.status);
     } catch (error) {
       return err(
         new GenericError(`recuperoDatiDomanda failed: ${String(error)}`),
@@ -241,11 +231,7 @@ const createQueryOperations = (
       if (response.status === 200) return ok(response.data);
       if (response.status === 404)
         return err(new NotFoundError("domanda", JSON.stringify(response.data)));
-      return err(
-        new GenericError(
-          `richiediRicevuta failed with status ${String(response.status)}`,
-        ),
-      );
+      return unexpectedStatus("richiediRicevuta", response.status);
     } catch (error) {
       return err(new GenericError(`richiediRicevuta failed: ${String(error)}`));
     }
@@ -261,11 +247,7 @@ const createQueryOperations = (
       if (response.status === 200) return ok(response.data);
       if (response.status === 404)
         return err(new NotFoundError("domanda", JSON.stringify(response.data)));
-      return err(
-        new GenericError(
-          `richiediRiepilogo failed with status ${String(response.status)}`,
-        ),
-      );
+      return unexpectedStatus("richiediRiepilogo", response.status);
     } catch (error) {
       return err(
         new GenericError(`richiediRiepilogo failed: ${String(error)}`),
@@ -283,11 +265,7 @@ const createQueryOperations = (
       if (response.status === 200) return ok(response.data);
       if (response.status === 404)
         return err(new NotFoundError("domanda", JSON.stringify(response.data)));
-      return err(
-        new GenericError(
-          `richiediStato failed with status ${String(response.status)}`,
-        ),
-      );
+      return unexpectedStatus("richiediStato", response.status);
     } catch (error) {
       return err(new GenericError(`richiediStato failed: ${String(error)}`));
     }
@@ -304,7 +282,7 @@ const createQueryOperations = (
  * Error mapping (HTTP-status based, ProblemDetails model):
  *  - 400 → ValidationError (or ConflictError if response indicates conflict)
  *  - 404 → NotFoundError
- *  - 500 → GenericError
+ *  - 500 → UpstreamInternalServerError
  *
  * NOTE: INPS business-outcome codes (active card, residence checks, etc.) are
  * expected to surface in ProblemDetails fields. Exact mapping TBC after

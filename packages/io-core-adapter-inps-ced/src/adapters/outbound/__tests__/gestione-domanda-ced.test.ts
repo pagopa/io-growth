@@ -69,7 +69,7 @@ describe("checkDomanda", () => {
 
   it("returns err(GenericError) on unexpected status", async () => {
     vi.mocked(checkDomandaGen).mockResolvedValue(
-      makeGenResponse(500, { detail: "internal error" }),
+      makeGenResponse(502, { detail: "bad gateway" }),
     );
 
     const result = await adapter.checkDomanda({ codiceFiscale: null });

@@ -87,26 +87,35 @@ export default function GenericError({
     [resolvedErrorCode],
   );
 
-  useTrackErrorEvent('CED_REQUEST_ERROR', true, {
+  const specificRequestErrorScreenEvent = useMemo(
+    () => getRequestErrorScreenEvent(resolvedErrorCodes),
+    [resolvedErrorCodes],
+  );
+  const errorCodesForTracking = resolvedErrorCodes.map(String).join(',');
+
+  useTrackErrorEvent('CED_REQUEST_ERROR', !specificRequestErrorScreenEvent, {
     event_category: 'KO',
-    error_codes: resolvedErrorCodes.map(String).join(','),
+    reason: errorCodesForTracking,
   });
 
   const requestErrorScreenEvent = useMemo(
     () =>
-      getRequestErrorScreenEvent(resolvedErrorCodes) ??
+      specificRequestErrorScreenEvent ??
       (fallbackRequestErrorEventName
         ? { eventName: fallbackRequestErrorEventName }
         : undefined),
-    [resolvedErrorCodes, fallbackRequestErrorEventName],
+    [specificRequestErrorScreenEvent, fallbackRequestErrorEventName],
   );
 
   useTrackLandedInPage(
     requestErrorScreenEvent?.eventName ?? '',
     {
       event_category: 'KO',
-      ...(requestErrorScreenEvent?.reason
-        ? { reason: requestErrorScreenEvent.reason }
+      ...(resolvedErrorCodes.length
+        ? {
+            reason:
+              specificRequestErrorScreenEvent?.reason ?? errorCodesForTracking,
+          }
         : {}),
     },
     requestErrorScreenEvent !== undefined,

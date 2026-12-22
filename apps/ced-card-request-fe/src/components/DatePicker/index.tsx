@@ -62,6 +62,10 @@ export function AppDatePicker({
           helperText,
           required,
           fullWidth: true,
+          inputProps: {
+            'data-invalid': error || undefined,
+            'aria-invalid': error || undefined,
+          },
         },
         inputAdornment: {
           position: 'start',

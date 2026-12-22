@@ -175,7 +175,7 @@ export default function CardRequestFlowPage() {
   );
 
   const handleBack = () => {
-    trackCardRequestEvent('CED_CARD_REQUEST_BACK', {
+    trackCardRequestEvent('CED_REQUEST_BACK', {
       event_type: 'tap',
       ...stepProperties(currentStep),
     });
@@ -509,7 +509,7 @@ export default function CardRequestFlowPage() {
             onClick={
               cancelLabel === 'Salva bozza'
                 ? () => {
-                    trackCardRequestEvent('CED_CARD_REQUEST_RESUME_LATER', {
+                    trackCardRequestEvent('CED_REQUEST_RESUME_LATER', {
                       event_type: 'tap',
                       ...stepProperties(currentStep),
                     });

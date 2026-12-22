@@ -11,6 +11,7 @@ type AddressDataFormType = {
   field: keyof NuovaDomandaInBozzaRequest;
   options?: Array<{ value: string; label: string }>;
   inputProps?: TextFieldProps['inputProps'];
+  autoComplete?: TextFieldProps['autoComplete'];
   hint?: string;
   rules?: ValidationRules;
 };
@@ -32,12 +33,16 @@ const ADDRESS_DATA_FORM_CONFIG: AddressDataFormType[] = [
     label: 'Comune',
     field: 'descrizioneComuneRec',
     type: 'text',
+    autoComplete: 'address-level2',
+    inputProps: { spellCheck: false },
     rules: { required: true, maxLength: 60 },
   },
   {
     label: 'Provincia',
     field: 'siglaProvinciaRec',
     type: 'text',
+    autoComplete: 'address-level1',
+    inputProps: { spellCheck: false },
     rules: {
       required: true,
       maxLength: 2,
@@ -49,7 +54,8 @@ const ADDRESS_DATA_FORM_CONFIG: AddressDataFormType[] = [
     label: 'CAP',
     field: 'capRec',
     type: 'text',
-    inputProps: { inputMode: 'numeric' },
+    autoComplete: 'postal-code',
+    inputProps: { inputMode: 'numeric', spellCheck: false },
     rules: { required: true, maxLength: 5 },
   },
   {

@@ -19,6 +19,8 @@ import {
   FiscalCodeSchema,
   IdLavorazioneSchema,
 } from "../../../domain/entities/card-application.js";
+import { CardApplicationUpstreamError } from "../../../domain/errors/card-application-upstream.error.js";
+import { recordUpstreamFailure } from "../utils/record-upstream-failure.js";
 import { validateUseCaseInput } from "../utils/validate-use-case-input.js";
 
 export const ConfirmApplicationInputSchema = z.object({
@@ -220,6 +222,15 @@ export const makeConfirmApplicationUseCase =
     if (confirmResult.isErr()) {
       const error = confirmResult.error;
 
+      if (error instanceof CardApplicationUpstreamError) {
+        return recordUpstreamFailure(
+          supportRecordRepository,
+          persistedIntent,
+          "confirm",
+          pendingConfirmStep,
+          error,
+        );
+      }
       if (error instanceof ValidationError) {
         // INPS rejected the confirmation: mark the step FAILED (best-effort
         // — the 400 must reach the FE regardless of whether this write

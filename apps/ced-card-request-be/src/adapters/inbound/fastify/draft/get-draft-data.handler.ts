@@ -10,6 +10,7 @@ import {
 import type { GetDraftDataUseCase } from "../../../../application/use-cases/draft/get-draft-data.use-case.js";
 
 import { CardRequestSessionSchema } from "../auth/session.js";
+import { cardApplicationResponseOptions } from "../card-application-response.js";
 import { GetDraftDataResponse } from "../contracts/read-only-operations/read-only-operations.js";
 
 const getDraftDataValidator = withSession(
@@ -29,7 +30,7 @@ export const mountGetDraftDataHandler = (
     createHttpHandler(
       useCase,
       getDraftDataValidator,
-      { successCode: 200 },
+      cardApplicationResponseOptions,
       getDraftDataFormatter,
     ),
   );

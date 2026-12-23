@@ -11,6 +11,7 @@ import { z } from "zod";
 import type { ConfirmApplicationUseCase } from "../../../../application/use-cases/confirm/confirm-application.use-case.js";
 
 import { CardRequestSessionSchema } from "../auth/session.js";
+import { cardApplicationResponseOptions } from "../card-application-response.js";
 import {
   ConfirmApplicationBody,
   ConfirmApplicationResponse,
@@ -51,7 +52,7 @@ export const mountConfirmApplicationHandler = (
     createHttpHandler(
       useCase,
       confirmApplicationValidator,
-      { successCode: 200 },
+      cardApplicationResponseOptions,
       confirmApplicationFormatter,
     ),
   );

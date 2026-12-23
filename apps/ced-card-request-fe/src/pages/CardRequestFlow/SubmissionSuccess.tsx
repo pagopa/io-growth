@@ -1,7 +1,8 @@
 import { Check } from '@mui/icons-material';
 import { Box, useTheme } from '@mui/material';
-import { Title, VSpacer } from '@pagopa/io-core-ui';
+import { VSpacer } from '@pagopa/io-core-ui';
 import { useRef } from 'react';
+import { FocusedNoticeTitle } from '../../components/FlowNotice/index.js';
 import { MarkdownRenderer } from '../../components/Typography/MarkdownRender';
 import { CopyToClipboardButton, SurveyBanner } from '../../components';
 import { useAppSelector } from '../../hooks';
@@ -61,7 +62,7 @@ Il numero identificativo della pratica non è disponibile al momento.`;
         </Box>
 
         <Box ref={headingRef} tabIndex={-1} sx={{ outline: 'none' }}>
-          <Title variant="MD" text="Richiesta inviata!" />
+          <FocusedNoticeTitle text="Richiesta inviata!" />
         </Box>
         <VSpacer size={8} />
         <MarkdownRenderer content={markdownContent} />

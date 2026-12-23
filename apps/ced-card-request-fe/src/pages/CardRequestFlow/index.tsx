@@ -1,6 +1,6 @@
 import { Box, Button, useTheme } from '@mui/material';
 import { Body, MobileSpinnerLoader, VSpacer } from '@pagopa/io-core-ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '../../app/routeConfig';
 import { PageHeader, Stepper } from '../../components';
@@ -17,6 +17,7 @@ import {
   getDocumentTypeContinuation,
   getPreviousStepBeforeSummary,
 } from './utils/documentTypeFlow';
+import { getInvalidFocusTarget } from './utils/getInvalidFocusTarget';
 import GenericError from '../GenericError';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { selectConfirmationForm } from '../../features/confirmation/reducer';
@@ -35,6 +36,9 @@ import { resetForm as resetConfirmationForm } from '../../features/confirmation/
 import { isNetworkError } from '../../utils/apiError';
 import { DraftChoice } from './DraftChoice';
 import { MissingItalianDocument } from './MissingItalianDocument';
+import { visuallyHidden } from '../../utils/visuallyHidden.js';
+
+const LOADING_MESSAGE = 'Attendi qualche secondo';
 
 const steps = [
   {
@@ -102,7 +106,10 @@ export default function CardRequestFlowPage() {
   const [draftSaved, setDraftSaved] = useState(false);
   const [chooseDraft, setChooseDraft] = useState(state?.chooseDraft ?? false);
   const [missingItalianDocument, setMissingItalianDocument] = useState(false);
+  const [failedValidationAttempts, setFailedValidationAttempts] = useState(0);
   const stepRef = useRef<StepRef | null>(null);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const stepFieldsRef = useRef<HTMLDivElement>(null);
   const recoveredPhotoPreview = useAppSelector(selectPhotoPreview);
   const [photoPreview, setPhotoPreview] = useState<string>(
     recoveredPhotoPreview ?? '',
@@ -141,6 +148,31 @@ export default function CardRequestFlowPage() {
     resetPhoto,
     resetConfirm,
   } = useSaveDataByStep(goNextStep);
+
+  const visibleStep =
+    isLoading ||
+    isDraftError ||
+    isPhotoError ||
+    isConfirmError ||
+    chooseDraft ||
+    draftSaved ||
+    missingItalianDocument
+      ? null
+      : currentStep;
+
+  const withStatus = (content: ReactNode) => (
+    <>
+      <Box
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        sx={visuallyHidden}
+      >
+        {isLoading ? LOADING_MESSAGE : null}
+      </Box>
+      {content}
+    </>
+  );
 
   const handleBack = () => {
     trackCardRequestEvent('CED_REQUEST_BACK', {
@@ -190,6 +222,27 @@ export default function CardRequestFlowPage() {
   ]);
 
   useEffect(() => {
+    setFailedValidationAttempts(0);
+    if (visibleStep !== null) {
+      stepHeadingRef.current?.focus();
+    }
+  }, [visibleStep]);
+
+  useEffect(() => {
+    if (!failedValidationAttempts) return;
+
+    const focusTarget = getInvalidFocusTarget(stepFieldsRef.current);
+    if (!focusTarget) return;
+    if (focusTarget === document.activeElement) {
+      // Re-trigger focus when assistive technology leaves DOM focus on this control.
+      focusTarget.blur();
+    }
+    // Defer the focus to the next frame so assistive technology registers the change after the blur.
+    const frame = requestAnimationFrame(() => focusTarget.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [failedValidationAttempts]);
+
+  useEffect(() => {
     requestAnimationFrame(() => {
       window.scrollTo({
         top: 0,
@@ -203,11 +256,13 @@ export default function CardRequestFlowPage() {
   }
 
   if (isLoading) {
-    return <MobileSpinnerLoader title="Attendi qualche secondo" fullscreen />;
+    return withStatus(
+      <MobileSpinnerLoader title={LOADING_MESSAGE} fullscreen />,
+    );
   }
 
   if (isDraftError) {
-    return (
+    return withStatus(
       <GenericError
         errorCode={draftErrorCode}
         title="Non è stato possibile salvare i dati"
@@ -218,14 +273,14 @@ export default function CardRequestFlowPage() {
         moreInfoLabel="Scopri di più"
         onRetry={saveFirstDraftData}
         onClose={resetDraft}
-      />
+      />,
     );
   }
   if (isPhotoError) {
     const isPhotoValidationError =
       photoErrorCode?.length &&
       photoErrorCode.every((code) => code >= 904 && code <= 911);
-    return (
+    return withStatus(
       <GenericError
         errorCode={photoErrorCode}
         title="Non è stato possibile salvare la foto"
@@ -246,11 +301,11 @@ export default function CardRequestFlowPage() {
           }
           resetPhoto();
         }}
-      />
+      />,
     );
   }
   if (isConfirmError) {
-    return (
+    return withStatus(
       <GenericError
         errorCode={confirmErrorCode}
         title="Non è stato possibile salvare i dati"
@@ -258,12 +313,12 @@ export default function CardRequestFlowPage() {
         network={isNetworkError(confirmError)}
         onRetry={confirmRequest}
         onClose={resetConfirm}
-      />
+      />,
     );
   }
 
   if (chooseDraft) {
-    return (
+    return withStatus(
       <DraftChoice
         onResume={() => {
           trackCardRequestEvent('CED_REQUEST_DRAFT_RESUME', {
@@ -283,16 +338,16 @@ export default function CardRequestFlowPage() {
           setCurrentStep(0);
           setChooseDraft(false);
         }}
-      />
+      />,
     );
   }
 
   if (draftSaved) {
-    return (
+    return withStatus(
       <SavedDraftDialog
         onClose={() => navigate(APP_ROUTES.HOME)}
         onResume={() => setDraftSaved(false)}
-      />
+      />,
     );
   }
 
@@ -308,7 +363,11 @@ export default function CardRequestFlowPage() {
   const handleNext = async () => {
     if (stepRef.current) {
       const isValid = await stepRef.current.validate();
-      if (!isValid) return;
+      if (!isValid) {
+        setFailedValidationAttempts((attempts) => attempts + 1);
+        return;
+      }
+      setFailedValidationAttempts(0);
       const documentContinuation =
         currentStep === 3
           ? getDocumentTypeContinuation(confirmationForm)
@@ -363,7 +422,7 @@ export default function CardRequestFlowPage() {
     await confirmRequest();
   };
 
-  return (
+  return withStatus(
     <Box
       sx={{
         minHeight: '100dvh',
@@ -382,26 +441,42 @@ export default function CardRequestFlowPage() {
       />
 
       <VSpacer size={16} />
-      <Box sx={{ px: 3, '& > p': { fontSize: 18 } }}>
-        <Body fontWeight="Semibold">{title}</Body>
+      <Box sx={{ px: 3 }}>
+        <Box
+          key={currentStep}
+          component="h2"
+          ref={stepHeadingRef}
+          tabIndex={-1}
+          sx={{
+            m: 0,
+            fontSize: '18px',
+            lineHeight: '24px',
+            fontWeight: 600,
+            color: theme.palette.common.neutralBlack,
+          }}
+        >
+          {title}
+        </Box>
         <Stepper
           activeStep={getDisplayedStep(currentStep)}
           totalSteps={TOTAL_STEPS}
         />
-        <StepContent
-          ref={stepRef}
-          onEditApplicant={() => setCurrentStep(0)}
-          onEditAddress={() => {
-            trackCardRequestEvent('CED_REQUEST_ADDRESS_CHANGE', {
-              event_type: 'tap',
-            });
-            setCurrentStep(1);
-          }}
-          onEditPhoto={() => setCurrentStep(2)}
-          onEditJudgment={() => setCurrentStep(4)}
-          onPhotoPreviewChange={(url: string) => setPhotoPreview(url)}
-          photoPreview={photoPreview}
-        />
+        <Box ref={stepFieldsRef}>
+          <StepContent
+            ref={stepRef}
+            onEditApplicant={() => setCurrentStep(0)}
+            onEditAddress={() => {
+              trackCardRequestEvent('CED_REQUEST_ADDRESS_CHANGE', {
+                event_type: 'tap',
+              });
+              setCurrentStep(1);
+            }}
+            onEditPhoto={() => setCurrentStep(2)}
+            onEditJudgment={() => setCurrentStep(4)}
+            onPhotoPreviewChange={(url: string) => setPhotoPreview(url)}
+            photoPreview={photoPreview}
+          />
+        </Box>
       </Box>
 
       <Box
@@ -455,6 +530,6 @@ export default function CardRequestFlowPage() {
           </Button>
         )}
       </Box>
-    </Box>
+    </Box>,
   );
 }

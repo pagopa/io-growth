@@ -1,7 +1,7 @@
 import { Box, useTheme } from '@mui/material';
 import type { SvgIconComponent } from '@mui/icons-material';
-import { Body, Title, VSpacer } from '@pagopa/io-core-ui';
-import type { ReactNode } from 'react';
+import { Body, VSpacer } from '@pagopa/io-core-ui';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 interface Props {
   icon: SvgIconComponent | string;
@@ -68,11 +68,36 @@ export function NoticeIcon({ icon }: { icon: SvgIconComponent | string }) {
   );
 }
 
+export function FocusedNoticeTitle({ text }: { text: string }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
+
+  return (
+    <Box
+      component="h2"
+      ref={headingRef}
+      tabIndex={-1}
+      sx={{
+        m: 0,
+        fontSize: '24px',
+        lineHeight: '36px',
+        fontWeight: 600,
+        color: 'common.neutralBlack',
+      }}
+    >
+      {text}
+    </Box>
+  );
+}
+
 export function FlowNotice({ icon, title, description, children }: Props) {
   return (
     <NoticeLayout>
       <NoticeIcon icon={icon} />
-      <Title variant="MD" text={title} />
+      <FocusedNoticeTitle text={title} />
       <VSpacer size={8} />
       {typeof description === 'string' ? (
         <Body>{description}</Body>

@@ -1,5 +1,12 @@
 # ced-card-request-fe
 
+## 0.3.3
+
+### Patch Changes
+
+- c7d8fde: Restore homepage and webview exit analytics events and ensure exit events are sent before closing.
+- c7d8fde: Track actual error codes in request error event reasons and reserve the generic error event for unrecognized errors.
+
 ## 0.3.2
 
 ### Patch Changes

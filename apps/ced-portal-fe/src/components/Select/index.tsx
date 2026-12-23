@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
+  Fade,
   FormControl,
   FormHelperText,
   InputLabel,
@@ -42,6 +43,7 @@ export const AppSelect = ({
   ...props
 }: AppSelectProps) => {
   const [open, setOpen] = useState(false);
+  const labelId = useId();
   const isControlled = value !== undefined;
   const currentValue = isControlled ? value : defaultValue;
   const hasValue = Array.isArray(currentValue)
@@ -66,10 +68,10 @@ export const AppSelect = ({
           height: 'auto',
           paddingY: 1,
           '&:hover': {
-            backgroundColor: 'transparent',
+            backgroundColor: 'action.hover',
           },
           '&.Mui-focusVisible': {
-            backgroundColor: 'transparent',
+            backgroundColor: 'action.hover',
           },
         }}
       >
@@ -91,6 +93,7 @@ export const AppSelect = ({
       required={props.required}
     >
       <InputLabel
+        id={labelId}
         shrink={shrink}
         sx={{
           ...(disabled && {
@@ -102,6 +105,7 @@ export const AppSelect = ({
       </InputLabel>
       <Select
         label={label}
+        labelId={label ? labelId : undefined}
         value={isControlled ? value : undefined}
         defaultValue={isControlled ? undefined : defaultValue}
         open={open}
@@ -123,6 +127,8 @@ export const AppSelect = ({
         error={error}
         disabled={disabled}
         MenuProps={{
+          TransitionComponent: Fade,
+          disableAutoFocusItem: props.multiple || !hasValue,
           anchorOrigin: {
             vertical: 'bottom',
             horizontal: 'left',

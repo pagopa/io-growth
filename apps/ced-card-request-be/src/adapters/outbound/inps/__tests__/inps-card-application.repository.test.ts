@@ -1,6 +1,14 @@
 import type { TipoEsitoCheck } from "@pagopa/io-core-adapter-inps-ced";
+import type { BaseError } from "@pagopa/io-core-domain/errors";
+import type { Result } from "neverthrow";
 
+import {
+  createHttpHandler,
+  emptyValidator,
+} from "@pagopa/io-core-adapter-fastify";
+import { createInpsCedClient } from "@pagopa/io-core-adapter-inps-ced";
 import { GenericError, ValidationError } from "@pagopa/io-core-domain/errors";
+import Fastify from "fastify";
 import { err, ok } from "neverthrow";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,7 +17,9 @@ import type {
   ApplicationDraft,
   ApplicationPhoto,
 } from "../../../../domain/entities/card-application.js";
+import type { CardApplicationRepository } from "../../../../domain/ports/outbound/card-application.repository.js";
 
+import { cardApplicationResponseOptions } from "../../../inbound/fastify/card-application-response.js";
 import { createInpsCardApplicationRepository } from "../inps-card-application.repository.js";
 import { createMockGestioneDomandaCedRepository } from "./mocks.js";
 
@@ -60,6 +70,89 @@ const applicationConfirmation: ApplicationConfirmation = {
   siglaProvinciaTribunale: null,
   tipologiaUlterioreDocumentazione: null,
 };
+
+type RepositoryOperation = (
+  repo: CardApplicationRepository,
+) => Promise<Result<unknown, BaseError>>;
+
+const operations = {
+  check: (repo) => repo.checkApplicationState(MOCK_FISCAL_CODE),
+  confirm: (repo) =>
+    repo.confirmApplication(applicationConfirmation, IDEMPOTENCY),
+  create: (repo) => repo.createApplicationDraft(applicationDraft, IDEMPOTENCY),
+  recover: (repo) =>
+    repo.recoverApplicationDraft(MOCK_FISCAL_CODE, MOCK_ID_LAVORAZIONE),
+  upload: (repo) => repo.uploadPhoto(applicationPhoto, IDEMPOTENCY),
+} satisfies Record<string, RepositoryOperation>;
+
+const requestUpstreamError = async (
+  operation: RepositoryOperation,
+  upstreamStatus: number,
+  body: null | string = null,
+) => {
+  const app = Fastify();
+  const repo = createInpsCardApplicationRepository(
+    createInpsCedClient({
+      config: { audience: "test", baseUrl: "https://inps.example" },
+      getIdentity: () => undefined,
+      signedFetch: () =>
+        Promise.resolve(ok(new Response(body, { status: upstreamStatus }))),
+    }),
+  );
+  app.get(
+    "/",
+    createHttpHandler(
+      () => operation(repo),
+      emptyValidator,
+      cardApplicationResponseOptions,
+    ),
+  );
+  try {
+    return await app.inject("/");
+  } finally {
+    await app.close();
+  }
+};
+
+describe("INPS HTTP error responses", () => {
+  it.each(Object.entries(operations))(
+    "maps an empty HTTP 500 response from %s to a managed 400",
+    async (_name, operation) => {
+      const response = await requestUpstreamError(operation, 500);
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toEqual({
+        error: {
+          details: {
+            description: "INPS returned an internal server error",
+            errorCode: "500",
+          },
+          type: "SYSTEM_ERROR",
+        },
+      });
+    },
+  );
+
+  it("does not remap a different upstream 5xx", async () => {
+    const response = await requestUpstreamError(operations.check, 502);
+
+    expect(response.statusCode).toBe(500);
+  });
+
+  it("does not expose a non-JSON INPS error body", async () => {
+    const response = await requestUpstreamError(
+      operations.upload,
+      500,
+      "<html>Internal server error</html>",
+    );
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({
+      error: { details: { errorCode: "500" }, type: "SYSTEM_ERROR" },
+    });
+    expect(response.body).not.toContain("<html>");
+  });
+});
 
 // eslint-disable-next-line max-lines-per-function
 describe("createInpsCardApplicationRepository", () => {

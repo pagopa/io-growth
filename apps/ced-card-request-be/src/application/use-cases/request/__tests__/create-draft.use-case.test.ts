@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SupportRecord } from "../../../../domain/entities/support-record.js";
 
+import { CardApplicationUpstreamError } from "../../../../domain/errors/card-application-upstream.error.js";
 import { createMockCardApplicationRepository } from "../../__tests__/mocks.js";
 import { makeCreateDraftUseCase } from "../create-draft.use-case.js";
 import {
@@ -284,6 +285,47 @@ describe("makeCreateDraftUseCase", () => {
       expect(systemErrorResult).toEqual(err(expect.any(GenericError)));
       expect(supportRecordRepository.save).toHaveBeenCalledTimes(1);
     });
+
+    it.each(["succeeds", "fails"])(
+      "preserves the pending draft and returns the managed INPS 500 when recording it %s",
+      async (outcome) => {
+        const upstreamError = new CardApplicationUpstreamError();
+        const saveError = new ServiceUnavailableError("Cosmos write failed");
+        const create = vi.mocked(
+          cardApplicationRepository.createApplicationDraft,
+        );
+        create.mockResolvedValue(err(upstreamError));
+        const save = vi.mocked(supportRecordRepository.save);
+        save.mockImplementationOnce((record) =>
+          Promise.resolve(ok({ ...record, _etag: "intent-etag" })),
+        );
+        if (outcome === "fails") save.mockResolvedValueOnce(err(saveError));
+
+        const result = await useCase()(mockCreateDraftInput);
+        const intent = save.mock.calls[0]?.[0];
+        const step = intent?.steps.draft;
+
+        expect(result).toEqual(err(upstreamError));
+        expect(upstreamError.cause).toBe(
+          outcome === "fails" ? saveError : undefined,
+        );
+        expect(step?.inpsIdempotencyKey).toEqual(expect.any(String));
+        expect(create).toHaveBeenCalledWith(expect.anything(), {
+          idempotencyKey: step?.inpsIdempotencyKey,
+        });
+        expect(save).toHaveBeenCalledTimes(2);
+        expect(save).toHaveBeenNthCalledWith(2, {
+          ...intent,
+          _etag: "intent-etag",
+          pendingStep: "DRAFT",
+          steps: {
+            ...intent?.steps,
+            draft: { ...step, lastErrorCode: "500", status: "PENDING" },
+          },
+          updatedAt: expect.any(String),
+        });
+      },
+    );
   });
 
   describe("persistence failures", () => {

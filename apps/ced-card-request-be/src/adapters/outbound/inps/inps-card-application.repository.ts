@@ -1,8 +1,12 @@
 import type { GestioneDomandaCedRepository } from "@pagopa/io-core-adapter-inps-ced";
+import type { BaseError } from "@pagopa/io-core-domain/errors";
+
+import { UpstreamInternalServerError } from "@pagopa/io-core-adapter-inps-ced";
 
 import type { CardApplicationRepository } from "../../../domain/ports/outbound/card-application.repository.js";
 import type { NuovaDomandaInBozzaOptions } from "./inps-card-application.mapper.js";
 
+import { CardApplicationUpstreamError } from "../../../domain/errors/card-application-upstream.error.js";
 import {
   toApplicationConfirmed,
   toApplicationDraftCreated,
@@ -13,6 +17,11 @@ import {
   toRecoveredApplicationDraft,
 } from "./inps-card-application.mapper.js";
 
+const mapUpstreamError = (error: BaseError): BaseError =>
+  error instanceof UpstreamInternalServerError
+    ? new CardApplicationUpstreamError()
+    : error;
+
 export const createInpsCardApplicationRepository = (
   gestioneDomandaCedRepository: GestioneDomandaCedRepository,
   draftOptions: NuovaDomandaInBozzaOptions = { normalizeAccents: false },
@@ -22,7 +31,7 @@ export const createInpsCardApplicationRepository = (
       codiceFiscale,
     });
 
-    return result.andThen(toApplicationStateCheck);
+    return result.mapErr(mapUpstreamError).andThen(toApplicationStateCheck);
   },
 
   confirmApplication: async (confirmation, opts) => {
@@ -31,7 +40,7 @@ export const createInpsCardApplicationRepository = (
       opts,
     );
 
-    return result.map(toApplicationConfirmed);
+    return result.mapErr(mapUpstreamError).map(toApplicationConfirmed);
   },
 
   createApplicationDraft: async (draft, opts) => {
@@ -40,7 +49,7 @@ export const createInpsCardApplicationRepository = (
       opts,
     );
 
-    return result.map(toApplicationDraftCreated);
+    return result.mapErr(mapUpstreamError).map(toApplicationDraftCreated);
   },
 
   recoverApplicationDraft: async (codiceFiscale, idLavorazione) => {
@@ -49,7 +58,7 @@ export const createInpsCardApplicationRepository = (
       idLavorazione,
     });
 
-    return result.andThen(toRecoveredApplicationDraft);
+    return result.mapErr(mapUpstreamError).andThen(toRecoveredApplicationDraft);
   },
 
   uploadPhoto: async (photo, opts) => {
@@ -58,6 +67,6 @@ export const createInpsCardApplicationRepository = (
       opts,
     );
 
-    return result.map(() => undefined);
+    return result.mapErr(mapUpstreamError).map(() => undefined);
   },
 });

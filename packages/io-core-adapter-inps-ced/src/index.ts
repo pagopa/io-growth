@@ -17,6 +17,8 @@ export { buildInpsCedConfig, inpsCedConfigSchema } from "./config.js";
 
 export type { InpsCedConfig, InpsCedEnvConfig } from "./config.js";
 
+export { UpstreamInternalServerError } from "./domain/errors.js";
+
 // Port interfaces
 export type {
   GestioneDomandaCedRepository,

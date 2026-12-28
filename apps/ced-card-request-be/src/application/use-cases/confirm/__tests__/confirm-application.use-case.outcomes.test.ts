@@ -6,6 +6,7 @@ import {
 import { err, ok } from "neverthrow";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CardApplicationUpstreamError } from "../../../../domain/errors/card-application-upstream.error.js";
 import { createMockCardApplicationRepository } from "../../__tests__/mocks.js";
 import { makeConfirmApplicationUseCase } from "../confirm-application.use-case.js";
 import {
@@ -94,6 +95,45 @@ describe("makeConfirmApplicationUseCase — INPS and persistence outcomes", () =
       // Only Write 1 (intent) — no outcome write, so the step stays PENDING.
       expect(supportRecordRepository.save).toHaveBeenCalledTimes(1);
     });
+
+    it.each(["succeeds", "fails"])(
+      "preserves the pending confirmation and returns the managed INPS 500 when recording it %s",
+      async (outcome) => {
+        const upstreamError = new CardApplicationUpstreamError();
+        const saveError = new ServiceUnavailableError("Cosmos write failed");
+        const confirm = vi.mocked(cardApplicationRepository.confirmApplication);
+        confirm.mockResolvedValue(err(upstreamError));
+        const save = vi.mocked(supportRecordRepository.save);
+        save.mockImplementationOnce((record) =>
+          Promise.resolve(ok({ ...record, _etag: "intent-etag" })),
+        );
+        if (outcome === "fails") save.mockResolvedValueOnce(err(saveError));
+
+        const result = await useCase()(mockConfirmApplicationInput);
+        const intent = save.mock.calls[0]?.[0];
+        const step = intent?.steps.confirm;
+
+        expect(result).toEqual(err(upstreamError));
+        expect(upstreamError.cause).toBe(
+          outcome === "fails" ? saveError : undefined,
+        );
+        expect(step?.inpsIdempotencyKey).toEqual(expect.any(String));
+        expect(confirm).toHaveBeenCalledWith(expect.anything(), {
+          idempotencyKey: step?.inpsIdempotencyKey,
+        });
+        expect(save).toHaveBeenCalledTimes(2);
+        expect(save).toHaveBeenNthCalledWith(2, {
+          ...intent,
+          _etag: "intent-etag",
+          pendingStep: "CONFIRM",
+          steps: {
+            ...intent?.steps,
+            confirm: { ...step, lastErrorCode: "500", status: "PENDING" },
+          },
+          updatedAt: expect.any(String),
+        });
+      },
+    );
   });
 
   describe("persistence failures", () => {

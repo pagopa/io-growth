@@ -8,7 +8,9 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { sendErrorResponse } from "./errorMapper.js";
 
-export type HttpHandlerOptions<O = unknown, R = O> =
+export type HttpHandlerOptions<O = unknown, R = O> = {
+  errorReplyHandler?: (reply: FastifyReply, error: BaseError) => unknown;
+} & (
   | {
       redirect: true;
       redirectCode?: 301 | 302 | 303 | 307 | 308;
@@ -18,7 +20,8 @@ export type HttpHandlerOptions<O = unknown, R = O> =
       redirect?: false;
       successCode: HttpSuccessCode;
       successReplyHandler?: HttpSuccessReplyHandler<R>;
-    };
+    }
+);
 
 export type HttpSuccessCode = 200 | 201 | 202 | 204;
 
@@ -48,7 +51,10 @@ export const createHttpHandler =
 
     // Handle the result of the use case
     if (result.isErr()) {
-      return sendErrorResponse(reply, result.error);
+      return (options.errorReplyHandler ?? sendErrorResponse)(
+        reply,
+        result.error,
+      );
     }
 
     if (options.redirect) {

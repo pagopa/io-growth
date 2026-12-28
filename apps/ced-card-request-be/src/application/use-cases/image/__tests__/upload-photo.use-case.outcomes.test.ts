@@ -6,6 +6,7 @@ import {
 import { err, ok } from "neverthrow";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CardApplicationUpstreamError } from "../../../../domain/errors/card-application-upstream.error.js";
 import { createMockCardApplicationRepository } from "../../__tests__/mocks.js";
 import { makeUploadPhotoUseCase } from "../upload-photo.use-case.js";
 import {
@@ -90,6 +91,41 @@ describe("makeUploadPhotoUseCase — INPS and persistence outcomes", () => {
       expect(result).toEqual(err(expect.any(GenericError)));
       // Only Write 1 (intent) — no outcome write, so the step stays PENDING.
       expect(supportRecordRepository.save).toHaveBeenCalledTimes(1);
+    });
+
+    it("records the INPS 500 without changing the pending photo intent, even if the save fails", async () => {
+      const upstreamError = new CardApplicationUpstreamError();
+      const saveError = new ServiceUnavailableError("Cosmos write failed");
+      vi.mocked(cardApplicationRepository.uploadPhoto).mockResolvedValue(
+        err(upstreamError),
+      );
+      const save = vi.mocked(supportRecordRepository.save);
+      save
+        .mockImplementationOnce((record) =>
+          Promise.resolve(ok({ ...record, _etag: "persisted-etag" })),
+        )
+        .mockResolvedValueOnce(err(saveError));
+
+      const result = await useCase()(mockUploadPhotoInput);
+      const intent = save.mock.calls[0]?.[0];
+
+      expect(result).toEqual(err(upstreamError));
+      expect(upstreamError.cause).toBe(saveError);
+      expect(save).toHaveBeenCalledTimes(2);
+      expect(save).toHaveBeenNthCalledWith(2, {
+        ...intent,
+        _etag: "persisted-etag",
+        pendingStep: "PHOTO",
+        steps: {
+          ...intent?.steps,
+          photo: {
+            ...intent?.steps.photo,
+            lastErrorCode: "500",
+            status: "PENDING",
+          },
+        },
+        updatedAt: expect.any(String),
+      });
     });
   });
 

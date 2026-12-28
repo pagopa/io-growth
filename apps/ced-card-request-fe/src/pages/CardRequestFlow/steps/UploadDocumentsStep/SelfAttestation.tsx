@@ -1,13 +1,13 @@
 import { Body, Title, VSpacer } from '@pagopa/io-core-ui';
 import { StepCard } from '../../StepCard';
 import { Box, FormControl } from '@mui/material';
-import { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useId, useImperativeHandle, useState } from 'react';
 import { CompanionAvailabilityRadioGroup } from './CompanionAvailabilityRadioGroup';
 import { AppDatePicker, AppSelect, AppTextField } from '../../../../components';
 import { useAttestationDataForm } from './constants';
 import type { StepRef } from '../../types';
 import { useToast } from '../../../../contexts';
-import { makeSelectConfirmationField } from '../../../../features/confirmation/reducer';
+import { makeSelectConfirmationField } from '../../../../features/confirmation/reducer.js';
 import { useAppSelector } from '../../../../hooks';
 import { trackCardRequestEvent } from '../../../../mixpanel/trackEvent';
 import { useStepValidation } from '../../hooks/useStepValidation';
@@ -25,6 +25,8 @@ export const SelfAttestation = forwardRef<StepRef>(
       validate: validateFields,
       resetFieldError,
     } = useStepValidation(attestationForm);
+    const companionTitleId = useId();
+    const companionErrorId = useId();
 
     useImperativeHandle(ref, () => ({
       validate: () => {
@@ -42,10 +44,8 @@ export const SelfAttestation = forwardRef<StepRef>(
             event_category: 'KO',
             event_type: 'screen_view',
           });
-          return false;
         }
-
-        return true;
+        return fieldsValid && !companionMissing;
       },
     }));
 
@@ -109,7 +109,13 @@ export const SelfAttestation = forwardRef<StepRef>(
         </StepCard>
         <VSpacer size={16} />
         <StepCard>
-          <Title text="Hai diritto all'accompagnatore?" variant="SM" />
+          <Title
+            id={companionTitleId}
+            tabIndex={-1}
+            aria-describedby={companionError ? companionErrorId : undefined}
+            text="Hai diritto all'accompagnatore?"
+            variant="SM"
+          />
 
           <Body>
             Devi essere in possesso di una certificazione che lo conferma.
@@ -119,6 +125,8 @@ export const SelfAttestation = forwardRef<StepRef>(
             <CompanionAvailabilityRadioGroup
               error={!!companionError}
               helperText={companionError}
+              titleId={companionTitleId}
+              errorId={companionErrorId}
             />
           </FormControl>
         </StepCard>

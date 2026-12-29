@@ -5,15 +5,62 @@ import {
   IconButton,
   ListItemText,
   Typography,
+  type SxProps,
+  type Theme,
 } from '@mui/material';
 import { ButtonNaked, MIChip } from '@pagopa/mui-italia';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { AppCheckbox, AppModal, AppSelect } from '../../../../components';
 
 interface NamedItem {
   id: string;
   name: string;
 }
+
+type ChipDeleteEvent = KeyboardEvent<SVGElement> | MouseEvent<SVGElement>;
+
+const chipListSx: SxProps<Theme> = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  flex: 1,
+  minWidth: 0,
+  gap: 0.5,
+  padding: '16.5px 14px',
+};
+
+const hiddenValueSx: SxProps<Theme> = {
+  '& .MuiSelect-select': {
+    position: 'absolute',
+    inset: 0,
+    width: 'auto',
+    opacity: 0,
+  },
+};
+
+const focusSelect = (element: Element) =>
+  element
+    .closest('.MuiInputBase-root')
+    ?.querySelector<HTMLElement>('[role="combobox"]')
+    ?.focus();
+
+const focusNextChip = (deleteIcon: Element) => {
+  const chip = deleteIcon.closest('.MuiChip-root');
+  const sibling = chip?.nextElementSibling ?? chip?.previousElementSibling;
+  const siblingIcon = sibling?.querySelector<SVGElement>('.MuiChip-deleteIcon');
+
+  if (siblingIcon) {
+    siblingIcon.focus();
+  } else {
+    focusSelect(deleteIcon);
+  }
+};
 
 interface SelectItemOptionProps<T extends NamedItem> {
   value: string;
@@ -57,6 +104,33 @@ function SelectItemOption<T extends NamedItem>({
   );
 }
 
+interface SelectedChipProps {
+  name: string;
+  onRemove: () => void;
+}
+
+function SelectedChip({ name, onRemove }: SelectedChipProps) {
+  const dropAriaLabel = (chip: HTMLDivElement | null) =>
+    chip?.removeAttribute('aria-label');
+
+  const handleDelete = (e: ChipDeleteEvent) => {
+    if ('repeat' in e && e.repeat) return;
+    focusNextChip(e.currentTarget);
+    onRemove();
+  };
+
+  return (
+    <MIChip
+      ref={dropAriaLabel}
+      label={name}
+      aria-label={`Rimuovi ${name}`}
+      color="neutral"
+      onDelete={handleDelete}
+      sx={{ '& .MuiChip-deleteIcon': { color: 'common.primaryButton' } }}
+    />
+  );
+}
+
 interface SelectedChipListProps<T extends NamedItem> {
   items: T[];
   selected: string[];
@@ -74,17 +148,14 @@ function SelectedChipList<T extends NamedItem>({
   );
 
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+    <Box sx={chipListSx}>
       {selected.map((id) => {
         const item = itemMap.get(id);
         return item ? (
-          <MIChip
+          <SelectedChip
             key={id}
-            label={item.name}
-            color="neutral"
-            onDelete={() => onDeselect(selected.filter((v) => v !== id))}
-            onMouseDown={(e) => e.stopPropagation()}
-            sx={{ '& .MuiChip-deleteIcon': { color: 'common.primaryButton' } }}
+            name={item.name}
+            onRemove={() => onDeselect(selected.filter((v) => v !== id))}
           />
         ) : null;
       })}
@@ -138,14 +209,12 @@ export function SelectItemModal<T extends NamedItem>({
   }, [isAllSelected, items, onSelectedChange]);
 
   const renderValue = useCallback(
-    (vals: string | string[]) => (
-      <SelectedChipList
-        items={items}
-        selected={vals as string[]}
-        onDeselect={onSelectedChange}
-      />
-    ),
-    [items, onSelectedChange],
+    (vals: string | string[]) =>
+      (vals as string[])
+        .map((id) => items.find((item) => item.id === id)?.name)
+        .filter(Boolean)
+        .join(', '),
+    [items],
   );
 
   const renderOption = useCallback(
@@ -190,25 +259,39 @@ export function SelectItemModal<T extends NamedItem>({
     [handleToggleAll, onSelectedChange],
   );
 
+  const handleClearAll = useCallback(
+    (e: MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      focusSelect(e.currentTarget);
+      onSelectedChange([]);
+    },
+    [onSelectedChange],
+  );
+
   const endAdornment =
     selected.length > 0 ? (
-      <IconButton
-        size="small"
-        sx={{ mr: 3 }}
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelectedChange([]);
-        }}
-      >
-        <CloseRoundedIcon
-          sx={{
-            fontSize: 18,
-            color: 'common.neutralBlack',
-            '& path': { stroke: 'common.neutralBlack', strokeWidth: 1.5 },
-          }}
+      <>
+        <SelectedChipList
+          items={items}
+          selected={selected}
+          onDeselect={onSelectedChange}
         />
-      </IconButton>
+        <IconButton
+          size="small"
+          aria-label="Rimuovi tutte le selezioni"
+          sx={{ mr: 3 }}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={handleClearAll}
+        >
+          <CloseRoundedIcon
+            sx={{
+              fontSize: 18,
+              color: 'common.neutralBlack',
+              '& path': { stroke: 'common.neutralBlack', strokeWidth: 1.5 },
+            }}
+          />
+        </IconButton>
+      </>
     ) : undefined;
 
   const selectOptions = useMemo(
@@ -247,6 +330,7 @@ export function SelectItemModal<T extends NamedItem>({
         error={hasError}
         helperText={hasError ? emptySelectionError : undefined}
         fullWidth
+        sx={selected.length > 0 ? hiddenValueSx : undefined}
       />
       <Box
         sx={{

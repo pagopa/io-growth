@@ -10,6 +10,15 @@ import type { GenericErrorConfig } from './index';
 
 export const GENERIC_ERROR_CONFIG: Record<number, GenericErrorConfig> = {
   // #region Errors by /status
+  100: {
+    errorCode: 100,
+    title: "L'ente sta riscontrando dei problemi",
+    description:
+      'I servizi dell’INPS sono temporaneamente fuori servizio. Se il problema persiste, riprova più tardi.',
+    icon: PriorityHigh,
+    closeLabel: 'Chiudi',
+    showMoreInfo: false,
+  },
   107: {
     errorCode: 107,
     title: 'Non puoi procedere con la richiesta',

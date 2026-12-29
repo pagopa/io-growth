@@ -361,11 +361,14 @@ export default function GenericError({
             {closeButtonProps.label}
           </Button>
 
-          {resolvedErrorCodes.includes(500) && !isTechnical && handleRetry && (
-            <Button variant="text" onClick={handleRetryTracked}>
-              Riprova
-            </Button>
-          )}
+          {(resolvedErrorCodes.includes(500) ||
+            resolvedErrorCodes.includes(100)) &&
+            !isTechnical &&
+            handleRetry && (
+              <Button variant="text" onClick={handleRetryTracked}>
+                Riprova
+              </Button>
+            )}
 
           {content.showSecondaryClose && (
             <Button variant="text" onClick={handleClose}>

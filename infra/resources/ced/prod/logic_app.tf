@@ -41,7 +41,7 @@ resource "azurerm_monitor_metric_alert" "logic_app_runs_failed" {
 
 module "logic_app_role_assignments" {
   source  = "pagopa-dx/azure-role-assignments/azurerm"
-  version = "~> 2.0"
+  version = "~> 5.0"
 
   principal_id    = azurerm_logic_app_workflow.this.identity[0].principal_id
   subscription_id = data.azurerm_subscription.current.subscription_id
